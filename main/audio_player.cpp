@@ -1,4 +1,3 @@
-#include "esp_log.h"
 #include "esp_spiffs.h"
 #include "AppUi.hpp"
 #include "AppButton.hpp"
@@ -13,6 +12,7 @@ namespace
 
 extern "C" void app_main(void)
 {
+    // Mount the "storage" partition at /spiffs so the animal files can be read.
     esp_vfs_spiffs_conf_t conf = {};
     conf.base_path = "/spiffs";
     conf.partition_label = "storage";

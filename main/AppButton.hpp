@@ -1,10 +1,8 @@
 #pragma once
-#include <cstdint>
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
-#include "esp_log.h"
 #include "Config.hpp"
 
 namespace app
@@ -22,7 +20,7 @@ namespace app
     class AppButton
     {
     private:
-        QueueHandle_t m_event_queue = NULL;
+        QueueHandle_t m_event_queue = nullptr;
 
         void send(eBtnEvent evt)
         {
@@ -109,7 +107,7 @@ namespace app
     public:
         void init(void)
         {
-            m_event_queue = xQueueCreate(10, sizeof(app::eBtnEvent));
+            m_event_queue = xQueueCreate(10, sizeof(eBtnEvent));
 
             gpio_config_t io = {};
             io.pin_bit_mask = (1ULL << static_cast<int>(cfg::BTN_LEFT)) |

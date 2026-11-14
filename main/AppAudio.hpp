@@ -1,6 +1,5 @@
 #pragma once
 #include <cstdio>
-#include <cinttypes>
 #include <string>
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -26,21 +25,23 @@ namespace app
     class AppAudio
     {
     private:
-        FILE *m_fp = nullptr;
         uint8_t m_vol = 50;
         audio_player_state_t m_player_state = AUDIO_PLAYER_STATE_IDLE;
         QueueHandle_t m_event_queue = nullptr;
         bool m_muted = false;
 
         static inline i2s_chan_handle_t s_tx = nullptr;
-        static inline volatile uint32_t s_gain = 2500;   // volume squared, 0 to 10000
+        static inline volatile uint32_t s_gain = 5000;   // volume x 100, 0 to 10000
         static inline volatile bool s_muted = false;
+        static inline volatile bool s_mono = false;      // true when the file is mono
 
         static esp_err_t muteFn(AUDIO_PLAYER_MUTE_SETTING setting)
         {
             return ESP_OK;
         }
 
+        // The channel always runs in stereo. Mono files are copied to both
+        // channels in i2sWrite, so the amplifier never averages sound with silence.
         static esp_err_t i2sClk(uint32_t rate, uint32_t bits_cfg, i2s_slot_mode_t ch)
         {
             esp_err_t err = i2s_channel_disable(s_tx);
@@ -48,9 +49,10 @@ namespace app
             {
                 return err;
             }
+            s_mono = (ch == I2S_SLOT_MODE_MONO);
             i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG(rate);
             i2s_std_slot_config_t slot = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(
-                (i2s_data_bit_width_t)bits_cfg, ch);
+                (i2s_data_bit_width_t)bits_cfg, I2S_SLOT_MODE_STEREO);
             err = i2s_channel_reconfig_std_clock(s_tx, &clk);
             if (err == ESP_OK)
             {
@@ -64,26 +66,38 @@ namespace app
         {
             const int16_t *in = reinterpret_cast<const int16_t *>(buf);
             int32_t gain = s_muted ? 0 : (int32_t)s_gain;
+            const bool mono = s_mono;
+            const size_t total = len / 2;
+            const size_t chunk = mono ? 128 : 256;
             int16_t tmp[256];
-            size_t total = len / 2;
             size_t idx = 0;
-            size_t done_bytes = 0;
+            size_t done_in_bytes = 0;
             esp_err_t err = ESP_OK;
             while (idx < total)
             {
                 size_t n = total - idx;
-                if (n > 256)
+                if (n > chunk)
                 {
-                    n = 256;
+                    n = chunk;
                 }
+                size_t out = 0;
                 for (size_t i = 0; i < n; i++)
                 {
-                    tmp[i] = (int16_t)(((int32_t)in[idx + i] * gain) / 10000);
+                    int16_t s = (int16_t)(((int32_t)in[idx + i] * gain) / 10000);
+                    tmp[out++] = s;
+                    if (mono)
+                    {
+                        tmp[out++] = s;
+                    }
                 }
                 size_t w = 0;
-                err = i2s_channel_write(s_tx, tmp, n * 2, &w, timeout_ms);
-                done_bytes += w;
-                if (err != ESP_OK || w < n * 2)
+                err = i2s_channel_write(s_tx, tmp, out * 2, &w, timeout_ms);
+                if (err != ESP_OK)
+                {
+                    break;
+                }
+                done_in_bytes += mono ? (w / 2) : w;
+                if (w < out * 2)
                 {
                     break;
                 }
@@ -91,12 +105,12 @@ namespace app
             }
             if (written != nullptr)
             {
-                *written = done_bytes;
+                *written = done_in_bytes;
             }
             return err;
         }
 
-        void applyVolume() { s_gain = (uint32_t)m_vol * (uint32_t)m_vol; }
+        void applyVolume() { s_gain = (uint32_t)m_vol * 100; }
 
     public:
         void init()
@@ -128,7 +142,7 @@ namespace app
             config.mute_fn = muteFn;
             config.clk_set_fn = i2sClk;
             config.write_fn = i2sWrite;
-            config.priority = 1;
+            config.priority = 5;
             ESP_ERROR_CHECK(audio_player_new(config));
             audio_player_callback_register(audio_player_callback, this);
 
@@ -159,14 +173,17 @@ namespace app
                 audio_player_resume();
                 break;
             default:
-                m_fp = fopen(filename.c_str(), "rb");
-                if (m_fp == nullptr)
+            {
+                // The audio player closes the file when playback ends.
+                FILE *fp = fopen(filename.c_str(), "rb");
+                if (fp == nullptr)
                 {
                     ESP_LOGE("audio", "Cannot open %s", filename.c_str());
                     break;
                 }
-                audio_player_play(m_fp);
+                audio_player_play(fp);
                 break;
+            }
             }
         }
 
@@ -206,4 +223,4 @@ namespace
                                    : app::eAudioEvent::STOPPED;
         xQueueSend(app_audio.getEventQueue(), (void *)(&evt), 0);
     }
-} 
+}
