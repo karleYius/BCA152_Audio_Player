@@ -1,22 +1,12 @@
 [
-    {
-        "animal": "Dog",
-        "audio": "dog.mp3",
-        "image": "dog.png"
-    },
-    {
-        "animal": "Donkey",
-        "audio": "donkey.mp3",
-        "image": "donkey.png"
-    },
-    {
-        "animal": "Goose",
-        "audio": "goose.mp3",
-        "image": "goose.png"
-    },
-    {
-        "animal": "Sheep",
-        "audio": "sheep.mp3",
-        "image": "sheep.png"
-    }
+    { "title": "IV OF SPADES - Aura", "audio": "01.mp3" },
+    { "title": "Jolianne and Arthur Nery - Palayo sa Mundo", "audio": "02.mp3" },
+    { "title": "Le John - Naiilang", "audio": "03.mp3" },
+    { "title": "Libu-Libong Buwan (Uuwian) - Kyle Raphael", "audio": "04.mp3" },
+    { "title": "MC Einstein - Titig", "audio": "05.mp3" },
+    { "title": "Mahal Magmahal - Esremborak", "audio": "06.mp3" },
+    { "title": "Mariah Deborah - Na Para Bang", "audio": "07.mp3" },
+    { "title": "Rosas", "audio": "08.mp3" },
+    { "title": "Skusta Clee - Since Day One ft. Flow G", "audio": "09.mp3" },
+    { "title": "Zack Tabudlo - Gusto ft. Al James", "audio": "10.mp3" }
 ]
