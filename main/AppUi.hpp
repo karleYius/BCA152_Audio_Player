@@ -4,7 +4,9 @@
 #include <string>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_log.h"
 #include "Config.hpp"
+#include "WifiSecrets.hpp"
 #include "Ssd1306.hpp"
 #include "AppButton.hpp"
 #include "AppNav.hpp"
@@ -23,6 +25,7 @@ namespace app
         std::mutex m_ui_access;
         Ssd1306 m_oled;
         bool m_playlist_active = true;
+        bool m_nav_ready = false;
         bool m_playing = false;
         bool m_muted = false;
         bool m_left_down = false;
@@ -31,18 +34,57 @@ namespace app
         AppAudio *m_app_audio = nullptr;
         AppButton *m_app_button = nullptr;
 
-        static std::string makeAudioPath(const std::string &filename)
+        static std::string makeAudioUrl(const std::string &filename)
         {
-            return std::string("/spiffs/") + filename;
+            return std::string(wifi_secrets::SONG_SERVER_BASE_URL) + filename;
+        }
+
+        void drawSongTitle(const std::string &title)
+        {
+            constexpr std::size_t max_chars = 21;
+            std::string first;
+            std::string second;
+            if (title.size() <= max_chars)
+            {
+                first = title;
+            }
+            else
+            {
+                std::size_t split = title.rfind(' ', max_chars);
+                if (split == std::string::npos || split == 0) split = max_chars;
+                first = title.substr(0, split);
+                std::size_t rest = split;
+                while (rest < title.size() && title[rest] == ' ') ++rest;
+                second = title.substr(rest);
+                if (second.size() > max_chars)
+                {
+                    second = second.substr(0, max_chars - 3) + "...";
+                }
+            }
+
+            int first_width = m_oled.textWidth(first.c_str(), 1);
+            m_oled.drawText((128 - first_width) / 2, 17, first.c_str(), 1, true);
+            if (!second.empty())
+            {
+                int second_width = m_oled.textWidth(second.c_str(), 1);
+                m_oled.drawText((128 - second_width) / 2, 26, second.c_str(), 1, true);
+            }
         }
 
         static void buttonEventTask(void *param)
         {
             AppUi &ui = *(reinterpret_cast<AppUi *>(param));
+            QueueHandle_t queue = ui.m_app_button->getEventQueue();
+            if (queue == nullptr)
+            {
+                ESP_LOGE("ui", "Button event task has no event queue");
+                vTaskDelete(nullptr);
+                return;
+            }
             eBtnEvent evt;
             while (true)
             {
-                xQueueReceive(ui.m_app_button->getEventQueue(), &evt, portMAX_DELAY);
+                xQueueReceive(queue, &evt, portMAX_DELAY);
                 ui.handleButtonEvent(evt);
             }
         }
@@ -50,10 +92,17 @@ namespace app
         static void audioEventTask(void *param)
         {
             AppUi &ui = *(reinterpret_cast<AppUi *>(param));
+            QueueHandle_t queue = ui.m_app_audio->getEventQueue();
+            if (queue == nullptr)
+            {
+                ESP_LOGE("ui", "Audio event task has no event queue");
+                vTaskDelete(nullptr);
+                return;
+            }
             eAudioEvent evt;
             while (true)
             {
-                xQueueReceive(ui.m_app_audio->getEventQueue(), &evt, portMAX_DELAY);
+                xQueueReceive(queue, &evt, portMAX_DELAY);
                 ui.handleAudioEvent(evt);
             }
         }
@@ -95,10 +144,17 @@ namespace app
             }
             m_oled.drawText(119, 2, "+", 1, true);
 
-            // Animal name and volume number
-            const Animal_t &an = m_nav.getCurrent();
-            int w = m_oled.textWidth(an.animal.c_str(), 2);
-            m_oled.drawText((128 - w) / 2, 18, an.animal.c_str(), 2, true);
+            // Song title and volume number
+            if (m_nav_ready)
+            {
+                drawSongTitle(m_nav.getCurrent().title);
+            }
+            else
+            {
+                const char *message = "List unavailable";
+                int w = m_oled.textWidth(message, 1);
+                m_oled.drawText((128 - w) / 2, 22, message, 1, true);
+            }
 
             char buf[16];
             snprintf(buf, sizeof(buf), "Vol %d%%", m_volume);
@@ -125,17 +181,33 @@ namespace app
         }
 
     public:
-        void init(AppButton *button, AppAudio *audio)
+        bool init(AppButton *button, AppAudio *audio)
         {
             m_app_button = button;
             m_app_audio = audio;
             m_oled.init(cfg::OLED_SDA, cfg::OLED_SCL, cfg::OLED_ADDR);
-            m_nav.init();
+            m_nav_ready = m_nav.init();
             m_volume = m_app_audio->getVolume();
             render();
 
-            xTaskCreate(buttonEventTask, "btn_evt", 4 * 1024, this, 3, nullptr);
-            xTaskCreate(audioEventTask, "audio_evt", 4 * 1024, this, 3, nullptr);
+            if (m_app_button->getEventQueue() == nullptr || m_app_audio->getEventQueue() == nullptr)
+            {
+                ESP_LOGE("ui", "Cannot start UI event tasks: an event queue is unavailable");
+                return false;
+            }
+            TaskHandle_t button_task = nullptr;
+            if (xTaskCreate(buttonEventTask, "btn_evt", 4 * 1024, this, 3, &button_task) != pdPASS)
+            {
+                ESP_LOGE("ui", "Failed to create button event task");
+                return false;
+            }
+            if (xTaskCreate(audioEventTask, "audio_evt", 4 * 1024, this, 3, nullptr) != pdPASS)
+            {
+                ESP_LOGE("ui", "Failed to create audio event task");
+                vTaskDelete(button_task);
+                return false;
+            }
+            return true;
         }
 
         void handleButtonEvent(app::eBtnEvent &btn_evt)
@@ -150,7 +222,10 @@ namespace app
             case app::eBtnEvent::M_CLICK:
                 if (m_playlist_active)
                 {
-                    m_app_audio->togglePlay(makeAudioPath(m_nav.getCurrent().audio));
+                    if (m_nav_ready)
+                    {
+                        m_app_audio->togglePlay(makeAudioUrl(m_nav.getCurrent().audio));
+                    }
                 }
                 else
                 {
@@ -167,7 +242,10 @@ namespace app
                 m_left_down = false;
                 if (m_playlist_active)
                 {
-                    m_nav.prev();
+                    if (m_nav_ready && m_nav.prev() && m_app_audio->isActive())
+                    {
+                        m_app_audio->playUrl(makeAudioUrl(m_nav.getCurrent().audio));
+                    }
                 }
                 else
                 {
@@ -183,7 +261,10 @@ namespace app
                 m_right_down = false;
                 if (m_playlist_active)
                 {
-                    m_nav.next();
+                    if (m_nav_ready && m_nav.next() && m_app_audio->isActive())
+                    {
+                        m_app_audio->playUrl(makeAudioUrl(m_nav.getCurrent().audio));
+                    }
                 }
                 else
                 {
@@ -199,6 +280,7 @@ namespace app
 
         void handleAudioEvent(app::eAudioEvent &evt)
         {
+            m_app_audio->handlePlayerEvent(evt);
             std::lock_guard<std::mutex> lock(m_ui_access);
             m_playing = (evt == app::eAudioEvent::PLAYING);
             render();
