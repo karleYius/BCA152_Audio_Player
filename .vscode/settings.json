@@ -1,3 +1,5 @@
 {
-    "idf.currentSetup": "C:\\esp\\v5.4.4\\esp-idf"
+    "idf.currentSetup": "C:\\esp\\v5.4.4\\esp-idf",
+    "C_Cpp.errorSquiggle.enabled": "disabled",
+    "C_Cpp.intelliSenseEngine": "disabled"
 }
