@@ -3,6 +3,7 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
+#include "esp_log.h"
 #include "Config.hpp"
 
 namespace app
@@ -105,9 +106,14 @@ namespace app
         }
 
     public:
-        void init(void)
+        bool init(void)
         {
             m_event_queue = xQueueCreate(10, sizeof(eBtnEvent));
+            if (m_event_queue == nullptr)
+            {
+                ESP_LOGE("button", "Failed to create button event queue");
+                return false;
+            }
 
             gpio_config_t io = {};
             io.pin_bit_mask = (1ULL << static_cast<int>(cfg::BTN_LEFT)) |
@@ -117,9 +123,23 @@ namespace app
             io.pull_up_en = GPIO_PULLUP_ENABLE;
             io.pull_down_en = GPIO_PULLDOWN_DISABLE;
             io.intr_type = GPIO_INTR_DISABLE;
-            gpio_config(&io);
+            esp_err_t err = gpio_config(&io);
+            if (err != ESP_OK)
+            {
+                ESP_LOGE("button", "Failed to configure button GPIOs: %s", esp_err_to_name(err));
+                vQueueDelete(m_event_queue);
+                m_event_queue = nullptr;
+                return false;
+            }
 
-            xTaskCreate(pollTask, "btn_poll", 3 * 1024, this, 3, nullptr);
+            if (xTaskCreate(pollTask, "btn_poll", 3 * 1024, this, 3, nullptr) != pdPASS)
+            {
+                ESP_LOGE("button", "Failed to create button polling task");
+                vQueueDelete(m_event_queue);
+                m_event_queue = nullptr;
+                return false;
+            }
+            return true;
         }
 
         QueueHandle_t getEventQueue(void) const { return m_event_queue; }
