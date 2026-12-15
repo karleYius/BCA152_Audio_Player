@@ -106,27 +106,27 @@ flowchart LR
     F --> M["Playback State"]
     M --> L
 ```
+---
+## 🔌 Hardware / Simulated Components
 
-## Hardware / Simulated Components
+The project uses an ESP32-S3 as the main controller, along with audio, display, and input components.
 
-| Component | Detail | Role in this design |
-|---|---|---|
-| ESP32-S3 dev board | N16R8 (16 MB flash, 8 MB PSRAM), ESP-IDF v5.4.4 | Main controller: Wi-Fi STA, FreeRTOS, JSON playlist, I2S master |
-| SSD1306 OLED 0.96″, 128×64 | I2C, address `0x3C` | Shows volume bar, song title, volume %, Play/Pause and Prev/Next keys |
-| MAX98357 I2S amplifier | Class-D, `VIN` = 5 V, `SD` tied to 3V3 | Converts I2S PCM to amplified analog audio; SD high keeps it enabled |
-| Speaker | 8 Ω, 3 W | Final audio output |
-| 3× push buttons | GPIO → GND, internal pull-ups | Prev / Play-Pause-Mode / Next (active-low) |
-| 100 µF capacitor (optional) | Across amplifier `VIN`–GND | Smooths the amplifier supply; reduces buzz on thin speakers |
-| Laptop | Python `http.server`, port 8000 | Serves `01.mp3`…`10.mp3` from the `songs` folder |
-| Phone hotspot | WPA2-PSK | Shared LAN so ESP32 and laptop can reach each other |
-| USB data cable | USB-C/micro (board-dependent) | Build upload (`idf.py flash`) and serial monitor |
+| Component | Purpose |
+|---|---|
+| ESP32-S3 (ESP-WROOM-32) | Main microcontroller for audio streaming and playback control. |
+| MAX98357 I2S Amplifier | Converts digital I2S audio into speaker output. |
+| 8Ω Speaker | Produces the decoded audio. |
+| SSD1306 OLED (128×64) | Displays song title, volume, and playback status. |
+| 3 Push Buttons | Controls song navigation, playback, and volume. |
+| Phone Hotspot | Provides the Wi-Fi network between the laptop and ESP32-S3. |
+| Laptop | Hosts the MP3 files through a Python HTTP server. |
 
-**Simulated equivalents (Wokwi):** the ESP32-S3, SSD1306 OLED, buttons, and wiring can be simulated for UI/navigation logic. The MAX98357 + speaker and the *external laptop HTTP server* are the parts that simulation handles least faithfully — see [Running the Wokwi Simulation](#running-the-wokwi-simulation).
+> [!NOTE]
+> **Hardware Simulation**
+>
+> This project was tested using actual hardware. Wokwi can only simulate the button controls and OLED interface; laptop-based HTTP streaming and actual speaker output require physical hardware.
 
-![Wokwi-style circuit](docs/images/fig1_circuit_wiring.png)
-
-**Figure 1 — Wokwi circuit image (pin-accurate wiring).** Every wire matches `main/Config.hpp`: OLED on GPIO 8/9, I2S on GPIO 4/5/6, buttons on GPIO 1/2/42. The dashed concept at top-left is the wireless HTTP link — the one connection that cannot be drawn as a physical wire.
-
+---
 ## Pin Configuration
 
 All pins are defined in one place, `main/Config.hpp`. **Do not move pins in individual files** — change them here only.
