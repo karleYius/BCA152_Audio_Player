@@ -481,6 +481,12 @@ Several engineering decisions were made during development to improve the perfor
 | Mono-to-stereo duplication | Mono audio samples are duplicated across both stereo channels for output through the amplifier. |
 | Local Wi-Fi configuration | Wi-Fi credentials are kept in a separate, Git-ignored `WifiSecrets.hpp` file to avoid exposing them in the repository. |
 
+### Audio Format Adjustment
+
+Initial MP3 files encoded at 48 kHz with approximately 260 kbps VBR caused distortion and playback issues. Converting them to 44.1 kHz, 128 kbps CBR stereo improved playback consistency across all 10 songs.
+
+> [!NOTE]
+> These decisions were based on actual hardware testing and issues encountered during project development.
 ---
 
 ## Limitations
