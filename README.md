@@ -99,24 +99,21 @@ flowchart TB
     AMP --> SPEAKER
     UI -->|"Song title, volume,<br/>playback status"| DISPLAY["User Interface"]
 ```
+---
+## ⚙️ FreeRTOS Architecture
 
-## FreeRTOS Architecture
+The project uses FreeRTOS to organize the audio player's operations into separate tasks. Each task is responsible for a specific function, allowing button inputs and audio events to be processed independently.
 
-ESP-IDF runs on FreeRTOS. This application creates **three tasks of its own**; the Wi-Fi/lwIP stack, HTTP client, and `esp-audio-player` component run as ESP-IDF-managed system tasks underneath.
+### FreeRTOS Tasks
 
-| Task (name in code) | Stack | Priority | Role |
-|---|---|---|---|
-| `btn_poll` | 3 KB | 3 | Polls the 3 GPIOs every 10 ms, debounces, classifies clicks |
-| `btn_evt` | 4 KB | 3 | Blocks on the button queue, handles events, re-renders OLED |
-| `audio_evt` | 4 KB | 3 | Blocks on the audio queue, forwards events to `AppAudio`, re-renders OLED |
-| *(component)* audio player task | managed by `chmorgan/esp-audio-player` (priority 5 in `audio_player_config_t`) | — | Decode loop + I2S clock/write callbacks |
-| *(system)* Wi-Fi / lwIP / event loop | ESP-IDF defaults | — | Station connection, DHCP, TCP/HTTP transport |
+| Task | Priority | Stack Size | Responsibility |
+|---|---:|---:|---|
+| `btn_poll` | 3 | 3 KB | Polls the physical buttons every 10 ms and detects button state changes. |
+| `btn_evt` | 3 | 4 KB | Processes button events, including single clicks, double clicks, and navigation commands. |
+| `audio_evt` | 3 | 4 KB | Processes audio-related events and manages playback state transitions. |
+| Audio Component Task | Managed by component | Managed by component | Handles MP3 decoding and I2S audio output. |
+| Wi-Fi System Tasks | Managed by ESP-IDF | Managed by ESP-IDF | Handles Wi-Fi connection and network communication. |
 
-![FreeRTOS communication](docs/images/fig3_freertos_communication.png)
-
-**Figure 3 — FreeRTOS task-communication diagram.** Blocking queues decouple the fast (10 ms) button poller and the audio callbacks from slower OLED work, so rendering never blocks audio. Mutexes (`m_ui_access`, `m_state_mutex`) protect the only two pieces of genuinely shared mutable state.
-
-Why three small tasks instead of one big loop? Because audio streaming, Wi-Fi, and button timing are independent concerns. A single blocking loop would either miss button presses while rendering the OLED, or stutter audio while waiting for the network. Queues let each producer work at its own rate.
 
 ## Hardware / Simulated Components
 
