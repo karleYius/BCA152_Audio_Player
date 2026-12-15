@@ -272,7 +272,44 @@ Before running the project, make sure you have the following:
 - Laptop and ESP32-S3 connected to the same Wi-Fi hotspot
 - Required hardware components connected according to the Pin Configuration section
 
+### Project Setup
 
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/candiceguinoo/BCA152_Audio_Player.git
+   ```
+
+2. Open the project folder in Visual Studio Code.
+
+3. Create `WifiSecrets.hpp` inside the `main` folder using `WifiSecrets.example.hpp` as a reference.
+
+4. Enter your Wi-Fi hotspot credentials and laptop's local IP address in `WifiSecrets.hpp`.
+
+5. Make sure the playlist file `spiffs/info.json` contains the song information and matches the MP3 filenames hosted on the laptop.
+
+### Prepare the Laptop Song Server
+
+1. Place the MP3 files inside the laptop's `songs` folder.
+
+2. Open a terminal in the `songs` folder.
+
+3. Start the Python HTTP server:
+
+   ```powershell
+   py -m http.server 8000 --bind 0.0.0.0
+   ```
+
+4. Open the following address on the laptop to check if the server is running:
+
+   ```text
+   http://127.0.0.1:8000/
+   ```
+
+> [!NOTE]
+> The ESP32-S3 must use the laptop's hotspot IP address, not `127.0.0.1`. Both devices must be connected to the same hotspot for audio streaming to work.
+
+---
 
 ## Running the Wokwi Simulation
 
