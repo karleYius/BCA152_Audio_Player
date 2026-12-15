@@ -408,6 +408,16 @@ Static code analysis and code reviews were performed to check the reliability an
 | Blocking operations | Checked for blocking calls that could affect task execution. |
 | Credential security | Verified that local Wi-Fi credentials are excluded from Git. |
 
+### Results
+
+- Project builds successfully using PlatformIO.
+- Reviewed error-handling paths for ESP-IDF functions.
+- Checked FreeRTOS task and queue operations.
+- Verified mutex usage when accessing shared resources.
+- Confirmed that `WifiSecrets.hpp` is excluded through `.gitignore`.
+
+> [!NOTE]
+> Static analysis was performed through build validation and manual code review. No dedicated static analysis report or automated CI pipeline was used.
 
 ---
 
