@@ -1,6 +1,19 @@
-# ESP32-S3 Laptop-Streamed Audio Player
+<div align="center">
 
-> BCA152 — Laboratory 4 · ESP-IDF / FreeRTOS embedded audio player with SSD1306 OLED UI, three-button control, and HTTP streaming from a laptop over a phone hotspot.
+# 🎵 ESP32-S3 Laptop-Streamed Audio Player
+
+**A Wi-Fi-enabled audio player built with ESP-IDF and FreeRTOS**
+
+Stream and play MP3 songs directly from your laptop over Wi-Fi. Control playback and volume using physical buttons, while an SSD1306 OLED displays the current song and player status.
+
+![ESP32-S3](https://img.shields.io/badge/Board-ESP32--S3-E7352C?logo=espressif&logoColor=white)
+![ESP-IDF](https://img.shields.io/badge/Framework-ESP--IDF-blue)
+![FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS-6DB33F)
+![Audio](https://img.shields.io/badge/Audio-MP3_Streaming-orange)
+![Display](https://img.shields.io/badge/Display-SSD1306-blue)
+![Output](https://img.shields.io/badge/Audio_Output-MAX98357A-purple)
+
+</div>
 
 ---
 
