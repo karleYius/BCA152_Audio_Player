@@ -172,6 +172,11 @@ The application uses FreeRTOS queues and mutexes to exchange data safely between
 | Button Queue | 10 | Transfers detected button events from `btn_poll` to `btn_evt`. |
 | Audio Queue | 10 | Sends playback commands from `btn_evt` to `audio_evt`. |
 
+> [!NOTE]
+> **Queue Handling**
+>
+> Queue operations use zero-timeout sends to avoid blocking the application tasks when transferring events.
+
 ### Mutexes
 
 | Mutex | Purpose |
@@ -188,6 +193,8 @@ flowchart LR
     C -->|"Audio Commands"| D[("Audio Queue")]
     D --> E["audio_evt"]
 ```
+
+---
 
 ## State Machine
 
