@@ -16,27 +16,17 @@ Stream and play MP3 songs directly from your laptop over Wi-Fi. Control playback
 </div>
 
 ---
+## 📖 Project Overview
 
-## Project Overview
+The **ESP32-S3 Laptop-Streamed Audio Player** is an embedded audio player that streams MP3 songs from a laptop to an ESP32-S3 over Wi-Fi.
 
-This project is a custom **ESP32-S3 audio player** built from a bare dev board (not a commercial audio devkit). It plays MP3 songs that are **stored on a laptop** and **streamed over Wi-Fi**, rather than stored in the ESP32's flash memory.
+The laptop acts as the audio server, hosting the MP3 files through a local Python HTTP server. The ESP32-S3 connects to the same phone hotspot, retrieves the selected song, decodes the MP3 audio, and plays it through a MAX98357 amplifier connected to a speaker.
 
-The flow is:
+An SSD1306 OLED display provides a simple interface for viewing the current song, volume level, and playback status. Physical buttons allow users to navigate the playlist, play or pause songs, and adjust the volume.
 
-```text
-Button press
-  → ESP32 builds a URL  (laptop IP + :8000 + filename from info.json)
-  → Laptop HTTP server sends the MP3
-  → ESP32 decodes the MP3 (esp-audio-player / libhelix-mp3)
-  → Digital audio goes out over I2S to a MAX98357 amplifier
-  → Speaker plays the sound, OLED shows the song title
-```
+Only the playlist information is stored on the ESP32 using SPIFFS. The actual MP3 files remain on the laptop and are streamed when selected.
 
-Only the **playlist metadata** (`title` + `audio` filename) lives on the ESP32, in a 3 MB SPIFFS partition (`spiffs/info.json`). The ten MP3 files themselves (`01.mp3` … `10.mp3`) live on the laptop in the `audio-library\songs` folder and are served by Python's built-in HTTP server on port `8000`.
-
-This design was chosen because MP3 files are large relative to ESP32 flash, and keeping them on the laptop makes changing songs during a presentation fast and simple: drop a file in the folder, rename it to the next number, update `info.json`, and reflash only when the playlist changes.
-
-In simple terms: **the laptop is the library, the Python server is the librarian, the phone hotspot is the hallway, and the ESP32 is the listener who asks for one song at a time.**
+---
 
 ## Features
 
