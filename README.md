@@ -195,30 +195,39 @@ flowchart LR
 ```
 
 ---
+## 🔁 State Machine
 
-## State Machine
+The audio player uses four states to manage playback behavior:
 
-There are two cooperating state machines: the **player state** (in `AppAudio` + the audio component) and the **UI mode** (in `AppUi`).
+| State | Description |
+|---|---|
+| `IDLE` | No song is currently playing. |
+| `PLAYING` | The selected song is actively playing. |
+| `PAUSED` | Playback is temporarily stopped and can be resumed. |
+| `SWITCHING` | The player is stopping the current song and preparing the next selected song. |
 
-**Player states:** `IDLE/STOPPED → STARTING → PLAYING ⇄ PAUSED`, with a `SWITCHING` side-path for changing songs, and `STOPPED` as the cleanup state that closes the HTTP stream and starts any pending URL.
+### State Transition Diagram
 
-**UI modes:** `PLAYLIST` (middle click = play/pause) ⇄ `VOLUME` (middle click = mute, left/right = volume), toggled by middle double-click.
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> PLAYING: Play
+    PLAYING --> PAUSED: Pause
+    PAUSED --> PLAYING: Resume
+    PLAYING --> SWITCHING: Change Song
+    PAUSED --> SWITCHING: Change Song
+    SWITCHING --> PLAYING: New Song Started
+    PLAYING --> IDLE: Stop / Playback Finished
+    PAUSED --> IDLE: Stop
+    SWITCHING --> IDLE: Stop Completed
+```
 
-![State machine](docs/images/fig4_state_machine.png)
+> [!NOTE]
+> **Playback Behavior**
+>
+> When changing songs while paused, the player briefly resumes playback before stopping the current track. The next song starts after the audio component confirms that the previous track has reached the `STOPPED` state.
 
-**Figure 4 — State-machine diagram.** The pause-then-switch path is the non-obvious part: the audio component consumes `STOP` while paused without leaving `PAUSE`, so `AppAudio` first resumes, waits for the `PLAYING` callback, then stops — guaranteeing the old stream is cleaned up before the next URL starts. This fixed the "press Next while paused and nothing happens" bug during development.
-
-Transition summary:
-
-| From | Event | To | Action |
-|---|---|---|---|
-| IDLE | Play / Next (active) | STARTING | Open HTTP stream, `audio_player_play_io()` |
-| STARTING | `PLAYING` callback | PLAYING | Clear `m_start_pending`, OLED shows "Pause" |
-| PLAYING | Middle click | PAUSED | `audio_player_pause()` + pause HTTP stream |
-| PAUSED | Middle click | PLAYING | `audio_player_resume()` + resume HTTP stream |
-| PLAYING/PAUSED | Next/Prev | SWITCHING | Store pending URL; stop (resume-then-stop if paused) |
-| SWITCHING | `STOPPED` callback | STARTING | Close old stream, open pending URL |
-| PLAYING | Stream ends / error | STOPPED | Close stream, OLED shows "Play" |
+---
 
 ## Repository Structure
 
