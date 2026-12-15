@@ -63,41 +63,14 @@ The ESP32-S3 retrieves the selected MP3 file through HTTP, decodes the audio, an
 ### System Architecture Diagram
 
 ```mermaid
-flowchart TB
-    subgraph LAPTOP["Laptop - Audio Server"]
-        SONGS["MP3 Song Files<br/>songs/"]
-        SERVER["Python HTTP Server<br/>Port 8000"]
-        SONGS --> SERVER
-    end
-
-    subgraph NETWORK["Wi-Fi Network"]
-        HOTSPOT["Phone Hotspot"]
-    end
-
-    subgraph ESP["ESP32-S3 Audio Player"]
-        WIFI["Wi-Fi Connection"]
-        PLAYLIST["SPIFFS<br/>info.json"]
-        CONTROL["Button Controls"]
-        UI["SSD1306 OLED UI"]
-        DECODER["MP3 Decoder"]
-        I2S["I2S Audio Output"]
-    end
-
-    subgraph HARDWARE["Audio Hardware"]
-        AMP["MAX98357 Amplifier"]
-        SPEAKER["8Ω Speaker"]
-    end
-
-    SERVER <-->|"HTTP MP3 Stream"| HOTSPOT
-    HOTSPOT <-->|"Wi-Fi"| WIFI
-    WIFI -->|"Retrieve selected song"| DECODER
-    PLAYLIST -->|"Song information"| UI
-    CONTROL -->|"User input"| UI
-    CONTROL -->|"Playback commands"| DECODER
-    DECODER --> I2S
-    I2S -->|"BCLK, LRC, DIN"| AMP
-    AMP --> SPEAKER
-    UI -->|"Song title, volume,<br/>playback status"| DISPLAY["User Interface"]
+flowchart LR
+    A["Laptop<br/>MP3 Files + HTTP Server"] <-->|"Wi-Fi / HTTP"| B["Phone Hotspot"]
+    B <-->|"Wi-Fi"| C["ESP32-S3<br/>MP3 Decoder"]
+    D["Buttons"] --> C
+    E["SPIFFS<br/>Playlist"] --> C
+    C --> F["SSD1306 OLED"]
+    C -->|"I2S"| G["MAX98357"]
+    G --> H["8Ω Speaker"]
 ```
 ---
 ## ⚙️ FreeRTOS Architecture
