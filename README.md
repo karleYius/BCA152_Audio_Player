@@ -420,23 +420,27 @@ Static code analysis and code reviews were performed to check the reliability an
 > Static analysis was performed through build validation and manual code review. No dedicated static analysis report or automated CI pipeline was used.
 
 ---
-
 ## Functional Verification
 
-End-to-end checks performed on real hardware (ESP32-S3 + OLED + MAX98357 + phone hotspot + laptop server):
+The audio player was tested using the actual ESP32-S3 hardware to verify its main features and overall operation.
 
-1. **Boot:** serial shows SPIFFS mounted, Wi-Fi connected (`IP_EVENT_STA_GOT_IP` logs the base URL), OLED renders the first song title and volume.
-2. **Play/Pause:** middle click starts `01.mp3`; OLED flips between "Play"/"Pause"; second click pauses the HTTP stream without stutter on resume.
-3. **Navigate while playing:** Next/Prev change tracks immediately (stop → pending URL → start).
-4. **Navigate while idle:** Next/Prev only move the selection/title; no audio starts until Play is pressed.
-5. **Navigate while paused:** the resume-then-stop path switches tracks correctly (regression test for the earlier pause-switch bug).
-6. **Volume mode:** double-click middle → double-bordered volume bar; left/right step volume by 10; middle click mutes/unmutes and the bar shows `MUTE`.
-7. **Wrong-IP failure mode:** with a stale base URL, the `audio` log shows the HTTP open failure and the UI stays responsive — confirming the failure is in addressing/server, not in the UI or decoder.
-8. **Server-down failure mode:** closing the Python server window stops new streams but the device remains controllable; restarting the server restores playback without reflashing.
+### Functional Test Results
 
-![Finished system](docs/images/fig5_finished_system.png)
+| Test | Expected Result | Status |
+|---|---|---|
+| ESP32-S3 boot | Device starts without errors. | Passed |
+| Wi-Fi connection | ESP32-S3 connects to the laptop's hotspot. | Passed |
+| HTTP connection | ESP32-S3 successfully connects to the laptop's Python server. | Passed |
+| Audio streaming | MP3 files are retrieved from the laptop. | Passed |
+| Audio playback | Streamed audio plays through the speaker. | Passed |
+| Play/Pause | Playback can be paused and resumed. | Passed |
+| Next/Previous | Player switches between songs correctly. | Passed |
+| Playlist mode | OLED displays the selected song. | Passed |
+| Volume mode | Volume can be adjusted using the buttons. | Passed |
+| Mute/Unmute | Audio can be muted and restored. | Passed |
+| OLED updates | Display reflects playback and volume changes. | Passed |
 
-**Figure 5 — Finished-system screenshot (rendered view of the running UI).** The frame shows exactly what `AppUi::render()` draws: a volume bar at 50%, the wrapped song title, the filled "Pause" key while playing, and the Prev/Next keys. Replace this rendered figure with a photograph of your wired hardware (with the same UI state visible) before submission if your rubric requires a photo.
+---
 
 ## Engineering Decisions
 
