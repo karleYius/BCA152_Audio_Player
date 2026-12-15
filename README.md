@@ -145,19 +145,22 @@ The following table shows the GPIO assignments used for the ESP32-S3 audio playe
 ---
 ## Task Design
 
-| Task | Created in | Blocking call | Period / trigger | Owns |
-|---|---|---|---|---|
-| `btn_poll` (`AppButton::pollTask`) | `AppButton::init()` | `vTaskDelay(10 ms)` | Every 10 ms | GPIO sampling, debounce counters, click classifier |
-| `btn_evt` (`AppUi::buttonEventTask`) | `AppUi::init()` | `xQueueReceive(..., portMAX_DELAY)` | On button event | UI mode, navigation calls, volume/mute calls, `render()` |
-| `audio_evt` (`AppUi::audioEventTask`) | `AppUi::init()` | `xQueueReceive(..., portMAX_DELAY)` | On player event | Play/pause display state, pending-URL handoff |
-| Audio component task | `audio_player_new()` in `AppAudio::init()` | Internal to component | Continuous while playing | HTTP read → MP3 decode → `i2sWrite` callback |
+The system uses three application-level FreeRTOS tasks to handle button polling, button events, and audio events.
 
-Design rules applied:
+| Task | Priority | Stack Size | Responsibility |
+|---|---:|---:|---|
+| `btn_poll` | 3 | 3 KB | Polls physical buttons every 10 ms and detects input changes. |
+| `btn_evt` | 3 | 4 KB | Processes button events, including single clicks, double clicks, and navigation. |
+| `audio_evt` | 3 | 4 KB | Handles audio commands and manages playback state transitions. |
 
-- **No busy-waiting.** Event tasks sleep in `xQueueReceive` until work arrives.
-- **Short critical sections.** `m_state_mutex` in `AppAudio` is held only to read/update player state and pending-URL flags — never while doing network I/O.
-- **Rendering is serialized.** Both event tasks funnel through `AppUi::render()` under `m_ui_access`, so the OLED framebuffer is never drawn by two tasks at once.
-- **Failure is loud.** If any `xTaskCreate` or `xQueueCreate` fails, `init()` returns `false` and `app_main` logs the failure instead of continuing in a half-started state.
+The audio component also manages its own decoding and I2S output task, while Wi-Fi operations are handled by ESP-IDF system tasks.
+
+> [!NOTE]
+> **Task Management**
+>
+> The application tasks use separate responsibilities to keep button handling responsive while audio playback and network operations run independently.
+
+---
 
 ## Inter-Task Communication
 
