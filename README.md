@@ -16,7 +16,7 @@ Stream and play MP3 songs directly from your laptop over Wi-Fi. Control playback
 </div>
 
 ---
-## 📖 Project Overview
+## Project Overview
 
 The **ESP32-S3 Laptop-Streamed Audio Player** is an embedded audio player that streams MP3 songs from a laptop to an ESP32-S3 over Wi-Fi.
 
@@ -28,32 +28,32 @@ Only the playlist information is stored on the ESP32 using SPIFFS. The actual MP
 
 ---
 
-## Features
+## Key Features
 
-- Stream 10 MP3 songs from a laptop over a phone hotspot (HTTP, port 8000)
-- Play / pause with a single middle-button click
-- Next / previous song with the right / left buttons (with wrap-around)
-- Double-click the middle button to switch between **Playlist mode** and **Volume mode**
-- Volume control in steps of 10, with mute / unmute
-- Live OLED feedback: volume bar, wrapped song title, volume percentage, Play/Pause key, and pressed-state highlighting for Prev/Next keys
-- Debounced button polling (30 ms) with single- and double-click detection (350 ms window)
-- Safe switching while paused: the player resumes briefly so the audio component can stop cleanly, then starts the pending song
-- Mono-file handling: mono PCM is duplicated to both stereo I2S slots so the amplifier never sums sound with silence
-- Partial I2S writes are retried until the full frame is sent, preventing fast/distorted playback from dropped PCM
+- **Wi-Fi Audio Streaming** – Streams MP3 files directly from a laptop through a local HTTP server.
+- **MP3 Playback** – Decodes streamed MP3 audio and plays it through a MAX98357 amplifier and speaker.
+- **Playlist Navigation** – Browse and switch between 10 available songs using physical buttons.
+- **Playback Control** – Play, pause, and resume the currently selected song.
+- **Volume Control** – Increase, decrease, and mute the audio volume.
+- **OLED Interface** – Displays the song title, playback status, and volume level using an SSD1306 display.
+- **Dual Operating Modes** – Switch between playlist navigation and volume control modes.
+- **FreeRTOS Task Management** – Uses separate tasks and queues to handle button inputs and audio events.
+- **SPIFFS Playlist Storage** – Stores playlist information on the ESP32 while keeping the actual MP3 files on the laptop.
+
+---
 
 ## Learning Objectives
 
-By completing this project, students demonstrate:
+- Understand how to develop an ESP32-S3 application using ESP-IDF and FreeRTOS.
+- Learn how to stream MP3 audio over Wi-Fi using HTTP.
+- Understand how to decode MP3 audio and output sound through an I2S amplifier.
+- Apply FreeRTOS tasks, queues, and mutexes for managing concurrent operations.
+- Implement physical button controls with debouncing and click detection.
+- Develop an OLED-based user interface using the SSD1306 display.
+- Understand how to organize playlist information using SPIFFS.
+- Practice debugging, hardware testing, and validating an embedded audio system.
 
-1. **ESP-IDF project structure** — `CMakeLists.txt`, `sdkconfig.defaults`, custom partition tables, and component management (`idf_component.yml`, `dependencies.lock`).
-2. **FreeRTOS task design** — creating tasks with `xTaskCreate`, choosing stack sizes and priorities, and blocking on queues instead of busy-waiting.
-3. **Inter-task communication** — message queues (`xQueueCreate` / `xQueueSend` / `xQueueReceive`) and mutexes (`std::mutex`) for shared state.
-4. **GPIO input handling** — pull-up inputs, software debounce, and distinguishing press, release, single-click, and double-click events.
-5. **I2C peripheral interfacing** — driving an SSD1306 OLED at address `0x3C` over GPIO 8/9.
-6. **I2S digital audio** — configuring clocks/slots, handling mono vs. stereo, volume scaling, and partial DMA writes.
-7. **Wi-Fi station mode and HTTP streaming** — event-driven connection handling, reconnect on disconnect, and consuming an HTTP audio stream.
-8. **JSON parsing on a microcontroller** — validating playlist data with nlohmann/json in a no-exceptions build.
-9. **System integration and debugging** — tracing faults across buttons, display, network, decoder, amplifier, and speaker using serial logs (`ESP_LOGI/W/E`).
+---
 
 ## System Architecture
 
