@@ -440,6 +440,20 @@ The audio player was tested using the actual ESP32-S3 hardware to verify its mai
 | Mute/Unmute | Audio can be muted and restored. | Passed |
 | OLED updates | Display reflects playback and volume changes. | Passed |
 
+### Serial Monitor Evidence
+
+The following logs confirm that the ESP32-S3 successfully connected to the hotspot and established an HTTP connection with the laptop's audio server.
+
+```text
+I wifi: Connecting to laptop hotspot 'Gamestart'
+I wifi: connected with Gamestart, aid = 5, channel 6
+I esp_netif_handlers: sta ip: 192.168.162.21
+I wifi: Connected to hotspot; laptop song server URL: http://192.168.162.23:8000/
+I audio_http_stream: Creating HTTP client for URL: http://192.168.162.23:8000/01.mp3
+I audio_http_stream: HTTP connection opened successfully
+I audio_http_stream: Content-type: audio/mpeg
+```
+
 ---
 
 ## Engineering Decisions
