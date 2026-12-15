@@ -161,21 +161,33 @@ The audio component also manages its own decoding and I2S output task, while Wi-
 > The application tasks use separate responsibilities to keep button handling responsive while audio playback and network operations run independently.
 
 ---
-
 ## Inter-Task Communication
 
-Two **message queues** (depth 10 each) and two **mutexes**:
+The application uses FreeRTOS queues and mutexes to exchange data safely between tasks and protect shared resources.
 
-| Mechanism | Producer → Consumer | Payload | Why a queue/mutex and not a shared variable |
-|---|---|---|---|
-| Button event queue | `btn_poll` → `btn_evt` | `eBtnEvent` (`L_PRESSED`, `L_RELEASED`, `M_CLICK`, `M_DCLICK`, `R_PRESSED`, `R_RELEASED`) | Button timing (10 ms) must not be coupled to OLED render time; events are ordered and must not be lost |
-| Audio event queue | Audio callback → `audio_evt` | `eAudioEvent` (`PLAYING`, `PAUSED`, `STOPPED`) | The component callback runs in the decoder task; the UI must react asynchronously without blocking decode |
-| `m_ui_access` (`std::mutex`) | `btn_evt` ⇄ `audio_evt` | Protects UI state + OLED | Two tasks can both call `render()`; the mutex serializes framebuffer access |
-| `m_state_mutex` (`std::mutex`) | UI tasks ⇄ audio callback | Player state, current/pending URL, pending-stop flags | `STOPPED` handoff (close old stream → start pending URL) must be atomic |
+### Queues
 
-Queue sends use a **zero timeout** (`xQueueSend(..., 0)`): if a queue is momentarily full, the producer drops the event rather than blocking the audio path. This is deliberate — blocking the decoder on a UI queue could cause audible dropouts.
+| Queue | Size | Purpose |
+|---|---:|---|
+| Button Queue | 10 | Transfers detected button events from `btn_poll` to `btn_evt`. |
+| Audio Queue | 10 | Sends playback commands from `btn_evt` to `audio_evt`. |
 
-The Wi-Fi layer deliberately does **not** use a queue: it uses the ESP-IDF **event loop** (`WIFI_EVENT_STA_START`, `WIFI_EVENT_STA_DISCONNECTED`, `IP_EVENT_STA_GOT_IP`), reconnecting automatically on disconnect. The playlist itself is read once at startup (`AppNav::init`) and then treated as read-only, so it needs no synchronization at all.
+### Mutexes
+
+| Mutex | Purpose |
+|---|---|
+| `m_ui_access` | Protects shared OLED interface access. |
+| `m_state_mutex` | Protects shared playback state and related data. |
+
+### Communication Flow
+
+```mermaid
+flowchart LR
+    A["btn_poll"] -->|"Button Events"| B[("Button Queue")]
+    B --> C["btn_evt"]
+    C -->|"Audio Commands"| D[("Audio Queue")]
+    D --> E["audio_evt"]
+```
 
 ## State Machine
 
