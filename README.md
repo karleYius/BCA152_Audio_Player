@@ -467,16 +467,21 @@ After conversion, all 10 songs played successfully through the physical speaker.
 
 ## Engineering Decisions
 
-| # | Decision | Alternatives considered | Rationale |
-|---|---|---|---|
-| 1 | **Stream MP3s from a laptop over HTTP** instead of storing them in SPIFFS | Store MP3s in the 3 MB SPIFFS partition; SD card; internal flash | 10 songs exceed comfortable flash use and the original animal-sample build proved storage-in-flash was inflexible. SD added hardware/code complexity. The laptop is already present and connected during presentations, so streaming gives a large library with zero on-device storage cost. Trade-off: requires same-network + running server (documented in Limitations). |
-| 2 | **Keep only playlist metadata (`info.json`) on-device** | Embed titles in code; fetch playlist over HTTP | SPIFFS JSON lets the professor/grader edit titles and filenames without recompiling logic, and `AppNav` validates the format at boot with clear log errors. |
-| 3 | **Three FreeRTOS tasks + two queues** instead of an interrupt-driven button handler or a single loop | GPIO interrupts; one super-loop | Polling at 10 ms with 30 ms debounce is simple and robust for human-speed buttons; queues decouple producers from the slower OLED render so audio never waits on I2C. |
-| 4 | **Resume-then-stop for pause→switch** | Force-stop directly; restart device task | The audio component consumes `STOP` while paused without a `STOPPED` callback, deadlocking naive switches. Resuming first lets the normal stop/cleanup path run — a workaround grounded in observed component behavior, verified by regression test #5 above. |
-| 5 | **Retry partial I2S DMA writes; convert tick timeout to ms** | Drop partial frames; pass timeout through unchanged | Dropped PCM frames caused fast/distorted playback; the component passes FreeRTOS ticks (100 Hz) where the I2S driver expects milliseconds, so the conversion is required for correct timeouts. |
-| 6 | **Duplicate mono PCM to both stereo slots** | Let the amplifier average mono with silence | Keeps the I2S channel always stereo (simpler clocking) with no volume loss on mono files. |
-| 7 | **Secrets in a git-ignored header + committed example template** | Hard-code SSID/password in tracked code | Hotspot credentials are presentation-local and must never be committed. `WifiSecrets.example.hpp` documents the required shape without leaking values. |
-| 8 | **Custom minimal SSD1306 driver** (`Ssd1306.hpp`) instead of pulling in an LVGL/SquareLine stack | LVGL + SquareLine (original Box-Lite design) | The target is a bare ESP32-S3 with a 0.96″ OLED, not a Box-Lite touchscreen. A small driver keeps build time, flash, and complexity proportionate to a 128×64 monochrome display. |
+Several engineering decisions were made during development to improve the performance, reliability, and usability of the audio player.
+
+| Decision | Reason |
+|---|---|
+| Laptop-based audio streaming | MP3 files are stored on the laptop instead of the ESP32-S3 to avoid SPIFFS storage limitations. |
+| Local playlist storage | Only `info.json` is stored in ESP32-S3 SPIFFS, keeping song information accessible to the device. |
+| GPIO polling for buttons | A 10 ms polling interval provides consistent button detection and works with the debounce logic. |
+| Queue-based communication | FreeRTOS queues allow button and audio events to be processed separately by their respective tasks. |
+| Mutex protection | Mutexes prevent conflicts when multiple tasks access shared UI and player state data. |
+| Resume-before-stop workaround | The audio component must briefly resume a paused track before stopping it and switching to another song. |
+| I2S partial-write handling | Retrying incomplete I2S writes helps prevent audio data from being lost. |
+| Mono-to-stereo duplication | Mono audio samples are duplicated across both stereo channels for output through the amplifier. |
+| Local Wi-Fi configuration | Wi-Fi credentials are kept in a separate, Git-ignored `WifiSecrets.hpp` file to avoid exposing them in the repository. |
+
+---
 
 ## Limitations
 
