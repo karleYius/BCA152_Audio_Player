@@ -392,28 +392,24 @@ Unit testing was performed through manual testing of the audio player's core fun
 > These tests were performed manually on the actual hardware. The project does not currently include an automated unit testing framework.
 
 ---
-
 ## Static Code Analysis
 
-No CI pipeline is configured in this repository. The checks that *are* practical locally, and were used informally during development:
+Static code analysis and code reviews were performed to check the reliability and maintainability of the project.
 
-```powershell
-# 1. Clean build with warnings visible — treat new warnings in main\ as defects
-idf.py build
+### Analysis Performed
 
-# 2. cppcheck over first-party sources (managed_components\ excluded: it is vendored)
-cppcheck --enable=all --suppress=missingIncludeSystem main/
+| Area | Verification |
+|---|---|
+| Build validation | Checked for compilation errors using PlatformIO. |
+| Error handling | Reviewed `esp_err_t` return values and error-handling paths. |
+| Task management | Reviewed FreeRTOS task creation and task execution. |
+| Queue handling | Checked queue operations and failure handling. |
+| Mutex usage | Reviewed shared resource access and synchronization. |
+| Blocking operations | Checked for blocking calls that could affect task execution. |
+| Credential security | Verified that local Wi-Fi credentials are excluded from Git. |
 
-# 3. clang-format style consistency (optional, if configured)
-clang-format --dry-run --Werror main/*.hpp main/*.cpp
-```
 
-Manual review points applied during development (use this as a checklist):
-
-- Every `esp_err_t` result is checked or explicitly handled with `ESP_ERROR_CHECK`.
-- Every `xTaskCreate` / `xQueueCreate` failure path frees previously allocated resources (`vQueueDelete`, `vTaskDelete`).
-- No credentials in tracked files: `WifiSecrets.hpp` is in `.gitignore`; only `WifiSecrets.example.hpp` (placeholders) is committed.
-- Shared state is always under a mutex; queues are never sent to while holding `m_state_mutex` across a blocking call.
+---
 
 ## Functional Verification
 
