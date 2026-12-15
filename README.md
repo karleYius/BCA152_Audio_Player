@@ -505,7 +505,7 @@ Despite successfully implementing the main features, the project has some limita
 
 ---
 
-## 🚀 Future Improvements
+## Future Improvements
 
 The following improvements can be considered for future versions of the project:
 
@@ -523,20 +523,26 @@ The following improvements can be considered for future versions of the project:
 
 ## References and Acknowledgments
 
-**References**
+### References
 
-- Espressif Systems, *ESP-IDF Programming Guide v5.4.4* — build system, SPIFFS, Wi-Fi station mode, I2S driver.
-- Espressif Systems, *ESP32-S3 Technical Reference Manual* — GPIO, I2C, and I2S peripheral behavior.
-- chmorgan, *esp-audio-player* component (v2.0.1) and *esp-libhelix-mp3* (v1.0.3), ESP Component Registry — HTTP streaming, MP3 decoding, and the callback interface used in `AppAudio.hpp`.
-- nlohmann, *JSON for Modern C++* (`main/json.hpp`, vendored) — playlist parsing in `AppNav.hpp`.
-- SSD1306 datasheet (Sitronix) — 128×64 OLED command set implemented in `Ssd1306.hpp`.
-- MAX98357A datasheet (Maxim/Analog Devices) — I2S amplifier pinout and `SD`/`GAIN` behavior.
-- FreeRTOS documentation — queues, mutexes, and task creation semantics.
-- Python Software Foundation, `http.server` module documentation — the laptop-side static file server.
-- *Developing IoT Projects with ESP32* (2nd ed., Packt), Chapter 5, "Project — Audio Player" — the original Box-Lite project this design was adapted from (bare-board OLED/button/streaming rework is the team's own).
+The following documentation, libraries, and resources were used during the development of this project:
 
-**Acknowledgments**
+1. **Espressif Systems.** [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/en/v5.5.0/esp32s3/).
+2. **Espressif Systems.** [ESP32-S3 Technical Reference Manual](https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf).
+3. **PlatformIO.** [PlatformIO Documentation](https://docs.platformio.org/).
+4. **ESP Audio Player.** [chmorgan/esp-audio-player](https://github.com/chmorgan/esp-audio-player).
+5. **ESP Helix MP3 Decoder.** [chmorgan/esp-libhelix-mp3](https://github.com/chmorgan/esp-libhelix-mp3).
+6. **nlohmann.** [JSON for Modern C++](https://github.com/nlohmann/json).
+7. **Solomon Systech.** SSD1306 OLED Controller Datasheet.
+8. **Texas Instruments.** [MAX98357A Digital Input Class-D Amplifier Datasheet](https://www.ti.com/lit/ds/symlink/max98357a.pdf).
+9. **FreeRTOS.** [FreeRTOS Documentation](https://www.freertos.org/Documentation/RTOS_book.html).
+10. **Python Software Foundation.** [Python HTTP Server Documentation](https://docs.python.org/3/library/http.server.html).
+11. **Packt Publishing.** *Developing IoT Projects with ESP32*, 2nd Edition, Chapter 5. Used as a reference for the original Box-Lite project adaptation.
 
-- The course laboratory (BCA152) for the original project brief and hardware allowance.
-- The ESP-IDF and component authors whose libraries made Wi-Fi streaming and MP3 decoding feasible on a bare ESP32-S3.
-- Panelists and classmates whose hardware tests surfaced the pause-switching and distorted-playback bugs documented in the Engineering Decisions section.
+### Acknowledgments
+
+**Asst. Prof. Paul Rodolf P. Castor, M.Sc.**  
+For his guidance and support throughout the development of this project.
+
+**AI Assistance**  
+Claude, by Anthropic, and ChatGPT, by OpenAI, were used for setup guidance, code review, troubleshooting, and documentation drafting. The hardware implementation, testing, and results are my own.
