@@ -310,6 +310,54 @@ Before running the project, make sure you have the following:
 > The ESP32-S3 must use the laptop's hotspot IP address, not `127.0.0.1`. Both devices must be connected to the same hotspot for audio streaming to work.
 
 ---
+## Building the Project
+
+The project can be built and uploaded using PlatformIO.
+
+### Build the Project
+
+Open the project folder in the VS Code terminal and run:
+
+```powershell
+pio run
+```
+
+This compiles the source code and checks for build errors.
+
+### Upload to the ESP32-S3
+
+Connect the ESP32-S3 to your laptop using a USB cable, then run:
+
+```powershell
+pio run -t upload
+```
+
+If needed, specify the board's serial port:
+
+```powershell
+pio run -t upload --upload-port COM13
+```
+
+Replace `COM13` with the actual COM port assigned to your ESP32-S3.
+
+### Open Serial Monitor
+
+After uploading, open the serial monitor:
+
+```powershell
+pio device monitor
+```
+
+Or specify the port and baud rate:
+
+```powershell
+pio device monitor -p COM13 -b 115200
+```
+
+> [!NOTE]
+> Keep the laptop's Python HTTP server running while testing audio playback. The ESP32-S3 retrieves MP3 files from the laptop over Wi-Fi.
+
+---
 
 ## Running the Wokwi Simulation
 
