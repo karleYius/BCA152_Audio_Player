@@ -54,7 +54,7 @@ Only the playlist information is stored on the ESP32 using SPIFFS. The actual MP
 - Practice debugging, hardware testing, and validating an embedded audio system.
 
 ---
-## 🏗️ System Architecture
+## System Architecture
 
 The system uses a laptop as the MP3 file server and an ESP32-S3 as the audio playback controller. Both devices connect to the same phone hotspot to communicate over Wi-Fi.
 
@@ -73,7 +73,7 @@ flowchart LR
     G --> H["8Ω Speaker"]
 ```
 ---
-## ⚙️ FreeRTOS Architecture
+## FreeRTOS Architecture
 
 The project uses FreeRTOS to organize the audio player's operations into separate tasks. Each task is responsible for a specific function, allowing button inputs and audio events to be processed independently.
 
@@ -107,7 +107,7 @@ flowchart LR
     M --> L
 ```
 ---
-## 🔌 Hardware / Simulated Components
+## Hardware / Simulated Components
 
 The project uses an ESP32-S3 as the main controller, along with audio, display, and input components.
 
@@ -129,26 +129,20 @@ The project uses an ESP32-S3 as the main controller, along with audio, display, 
 ---
 ## Pin Configuration
 
-All pins are defined in one place, `main/Config.hpp`. **Do not move pins in individual files** — change them here only.
+The following table shows the GPIO assignments used for the ESP32-S3 audio player.
 
-| Signal | GPIO | Peripheral / pin | Notes |
-|---|---|---|---|
-| OLED SDA | GPIO 8 | SSD1306 SDA | I2C data |
-| OLED SCL | GPIO 9 | SSD1306 SCL | I2C clock, address `0x3C` (`OLED_ADDR`) |
-| I2S BCLK | GPIO 4 | MAX98357 BCLK | Bit clock |
-| I2S LRC (WS) | GPIO 5 | MAX98357 LRC | Word-select / left-right clock |
-| I2S DIN | GPIO 6 | MAX98357 DIN | Serial audio data |
-| Button LEFT | GPIO 1 | Button to GND | Prev (playlist mode) / volume down (volume mode) |
-| Button MID | GPIO 2 | Button to GND | Play/Pause or Mute; double-click toggles mode |
-| Button RIGHT | GPIO 42 | Button to GND | Next (playlist mode) / volume up (volume mode) |
+| Component | Pin | Description |
+|---|---|---|
+| Left Push Button | GPIO 1 | Previous song / Decrease volume |
+| Middle Push Button | GPIO 2 | Play/Pause / Mode switch / Mute |
+| Right Push Button | GPIO 42 | Next song / Increase volume |
+| OLED SDA | GPIO 8 | I2C data |
+| OLED SCL | GPIO 9 | I2C clock |
+| I2S BCLK | GPIO 4 | Bit clock |
+| I2S LRC | GPIO 5 | Word select / Left-right clock |
+| I2S DIN | GPIO 6 | Audio data output |
 
-Power wiring:
-
-- OLED `GND→GND`, `VCC→3V3`
-- MAX98357 `VIN→5V`, `GND→GND`, `SD→3V3`, `GAIN` unconnected
-- Speaker wires into the amplifier screw terminal
-- Each button between its GPIO and `GND` (internal pull-ups enabled in `AppButton`)
-
+---
 ## Task Design
 
 | Task | Created in | Blocking call | Period / trigger | Owns |
