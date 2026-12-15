@@ -358,25 +358,40 @@ pio device monitor -p COM13 -b 115200
 > Keep the laptop's Python HTTP server running while testing audio playback. The ESP32-S3 retrieves MP3 files from the laptop over Wi-Fi.
 
 ---
-## 📸 Project Documentation
+## Project Documentation
 
 ---
-
 ## Unit Testing
 
-There is **no automated host-side unit-test suite in this repository yet** — this is stated openly so a reviewer does not mistake manual checks for automated coverage. Verification during development was done with targeted manual tests (see next section) plus serial-log inspection.
+Unit testing was performed through manual testing of the audio player's core functions and behavior.
 
-The most testable units, and how they were checked by hand:
+### Test Cases
 
-| Unit | Manual check performed | Expected result |
+| Test Case | Expected Result | Status |
 |---|---|---|
-| `AppNav::init` | Corrupt/empty `info.json`, missing `title` | Logs `nav` error, `m_nav_ready=false`, OLED shows "List unavailable" |
-| `AppButton` debounce | Rapid bounce / slow press on each button | Exactly one `PRESSED`/`RELEASED` pair per physical actuation |
-| Click timing | Single vs. double middle click | Single = play/pause after 350 ms window; double = mode toggle |
-| `AppAudio` gain/mono | Play a mono file, raise volume to 100 | Both channels carry signal; no distortion from dropped frames |
-| Pause→Next | Pause, then Next | Old stream stops, new song starts (resume-then-stop path) |
+| Load valid `info.json` | Playlist information loads correctly. | Passed |
+| Load empty `info.json` | Player handles the empty playlist without crashing. | Passed |
+| Load corrupted `info.json` | Invalid playlist data is handled safely. | Passed |
+| Button debouncing | One press produces only one button event. | Passed |
+| Single-click detection | Button click triggers the assigned action. | Passed |
+| Double-click detection | Middle button switches between playlist and volume modes. | Passed |
+| Play/Pause | Playback starts, pauses, and resumes correctly. | Passed |
+| Next/Previous | Player switches to the selected song. | Passed |
+| Change song while paused | Current track stops before the next song starts. | Passed |
+| Volume and mute | Volume changes in steps of 10, and mute/unmute works. | Passed |
 
-**Future test harness (planned):** extract `AppNav` validation and the button classifier into plain C++ functions compilable on the host, then add googletest/Unity cases for malformed JSON variants and click-timing edge cases. The component's own host tests live under `managed_components\chmorgan__esp-audio-player\test\` and are not part of this project's tests.
+### Testing Approach
+
+- Tested button inputs and click detection.
+- Checked playlist loading and invalid JSON handling.
+- Verified playback state transitions.
+- Tested song navigation while playing and paused.
+- Verified volume adjustment and mute behavior.
+
+> [!NOTE]
+> These tests were performed manually on the actual hardware. The project does not currently include an automated unit testing framework.
+
+---
 
 ## Static Code Analysis
 
