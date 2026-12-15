@@ -195,7 +195,7 @@ flowchart LR
 ```
 
 ---
-## 🔁 State Machine
+## State Machine
 
 The audio player uses four states to manage playback behavior:
 
@@ -228,36 +228,37 @@ stateDiagram-v2
 > When changing songs while paused, the player briefly resumes playback before stopping the current track. The next song starts after the audio component confirms that the previous track has reached the `STOPPED` state.
 
 ---
-
 ## Repository Structure
 
 ```text
-audio_player/
-├── CMakeLists.txt              # Project entry (ESP-IDF project.cmake)
-├── partitions.csv              # Custom table: nvs / phy / factory 2M / storage SPIFFS 3M
-├── sdkconfig.defaults          # Target esp32s3, 16 MB flash, MP3+WAV+HTTP enabled
-├── dependencies.lock           # Locked component versions (audio player 2.0.1, helix-mp3 1.0.3)
-├── README.md                   # This file
-├── docs/images/                # Figures 1–5 used by this README
+BCA152_Audio_Player/
+├── platformio.ini
+├── CMakeLists.txt
+├── partitions.csv
+├── sdkconfig.defaults
+├── dependencies.lock
+├── README.md
+├── docs/
+│   └── images/
 ├── spiffs/
-│   └── info.json               # Playlist: [{title, audio}, ...] — the only file the ESP32 needs
+│   └── info.json
 └── main/
-    ├── CMakeLists.txt          # Component sources + SPIFFS image rule
-    ├── idf_component.yml       # Declares chmorgan/esp-audio-player dependency
-    ├── audio_player.cpp        # app_main(): NVS, SPIFFS mount, init order
-    ├── Config.hpp              # ALL pin numbers (single source of truth)
-    ├── AppButton.hpp           # btn_poll task: debounce + click classification
-    ├── AppNav.hpp              # Playlist load/validate (nlohmann/json)
-    ├── AppUi.hpp               # btn_evt + audio_evt tasks, OLED rendering, URL building
-    ├── AppAudio.hpp            # I2S setup, gain/mute, pause-switch state handling
-    ├── AppWifi.hpp             # Wi-Fi station + event handler + reconnect
-    ├── Ssd1306.hpp             # Minimal SSD1306 I2C driver used by the UI
-    ├── json.hpp                # nlohmann/json (vendored, header-only)
-    ├── WifiSecrets.hpp         # LOCAL ONLY — hotspot SSID/password + server URL (git-ignored)
-    └── WifiSecrets.example.hpp # Template: copy to WifiSecrets.hpp and fill in
+    ├── audio_player.cpp
+    ├── Config.hpp
+    ├── AppButton.hpp
+    ├── AppNav.hpp
+    ├── AppUi.hpp
+    ├── AppAudio.hpp
+    ├── AppWifi.hpp
+    ├── Ssd1306.hpp
+    ├── json.hpp
+    └── WifiSecrets.example.hpp
 ```
 
-A separate folder outside this repo, `audio-library\songs\`, holds the actual MP3 files (`01.mp3` … `10.mp3`) plus `start_song_server.bat`, which serves that folder on port 8000. It is intentionally **not** part of the ESP-IDF project.
+> [!NOTE]
+> The actual `WifiSecrets.hpp` file contains local Wi-Fi credentials and is excluded from Git using `.gitignore`. Create it using `WifiSecrets.example.hpp` before building the project.
+
+---
 
 ## Getting Started
 
