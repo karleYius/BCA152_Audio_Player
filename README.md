@@ -505,16 +505,21 @@ Despite successfully implementing the main features, the project has some limita
 
 ---
 
-## Future Improvements
+## 🚀 Future Improvements
 
-1. **mDNS / static DHCP reservation** so the laptop is reachable as `http://audio-player.local:8000/` without recompiling when its IP changes.
-2. **On-device caching of the last-played song** in SPIFFS so a power/network hiccup does not silence a presentation.
-3. **Host-side unit tests** for `AppNav` validation and button click classification, plus a CI workflow running `idf.py build` and cppcheck.
-4. **Gapless/crossfade switching** and a proper playback queue instead of immediate stop/start.
-5. **Volume persistence** via NVS so the device reboots at the presenter's preferred level.
-6. **Rich UI:** album art or a progress bar on the OLED, and a scrolling title for very long names (current UI wraps to two lines and truncates with `...`).
-7. **Secure transport option:** HTTPS with a locally generated certificate for trusted-network deployments.
-8. **Replace Figure 5** with a real photograph of the finished wired hardware, and Figure 1 with an actual Wokwi screenshot export, before final submission.
+The following improvements can be considered for future versions of the project:
+
+- **mDNS Support:** Use a hostname instead of a fixed laptop IP address to make server access easier.
+- **Automated Testing:** Add automated tests for button handling, playlist loading, and playback state transitions.
+- **Continuous Integration:** Set up a CI pipeline to automatically build and check the project whenever changes are pushed.
+- **Song Caching:** Cache the currently selected song on the ESP32-S3 to allow limited playback when the laptop server is unavailable.
+- **Volume Persistence:** Store the last selected volume level using Non-Volatile Storage (NVS).
+- **Playback Progress:** Add a progress indicator to the OLED display showing the current song's playback position.
+- **Secure Streaming:** Implement HTTPS to protect audio data during transmission.
+- **Improved Documentation:** Include more actual hardware photos, OLED screenshots, and serial monitor evidence.
+- **Audio Hardware Upgrade:** Use a higher-quality speaker or audio output setup for better sound reproduction.
+
+---
 
 ## References and Acknowledgments
 
