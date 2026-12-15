@@ -54,29 +54,51 @@ Only the playlist information is stored on the ESP32 using SPIFFS. The actual MP
 - Practice debugging, hardware testing, and validating an embedded audio system.
 
 ---
+## 🏗️ System Architecture
 
-## System Architecture
+The system uses a laptop as the MP3 file server and an ESP32-S3 as the audio playback controller. Both devices connect to the same phone hotspot to communicate over Wi-Fi.
 
-The system has four layers:
+The ESP32-S3 retrieves the selected MP3 file through HTTP, decodes the audio, and sends the output to the MAX98357 amplifier through I2S. The SSD1306 OLED displays the playback information, while physical buttons allow the user to control the player.
 
-| Layer | Responsibility |
-|---|---|
-| **Presentation** | Laptop static songs + Python HTTP server; phone hotspot provides the shared LAN |
-| **Network** | ESP32 Wi-Fi station, IP event handling, HTTP stream open/close |
-| **Application** | Button events, playlist navigation, UI mode, OLED rendering, player state |
-| **Audio output** | MP3 decode (component task), PCM gain/mute, I2S DMA write, MAX98357 + speaker |
+### System Architecture Diagram
 
-![System architecture](docs/images/fig2_system_architecture.png)
+```mermaid
+flowchart TB
+    subgraph LAPTOP["Laptop - Audio Server"]
+        SONGS["MP3 Song Files<br/>songs/"]
+        SERVER["Python HTTP Server<br/>Port 8000"]
+        SONGS --> SERVER
+    end
 
-**Figure 2 — System architecture.** The ESP32 stores only playlist metadata in SPIFFS; bulk MP3 data stays on the laptop. This supports the engineering decision to trade flash usage for a streaming dependency that is acceptable because the laptop remains connected during the presentation.
+    subgraph NETWORK["Wi-Fi Network"]
+        HOTSPOT["Phone Hotspot"]
+    end
 
-Data flow for one play action:
+    subgraph ESP["ESP32-S3 Audio Player"]
+        WIFI["Wi-Fi Connection"]
+        PLAYLIST["SPIFFS<br/>info.json"]
+        CONTROL["Button Controls"]
+        UI["SSD1306 OLED UI"]
+        DECODER["MP3 Decoder"]
+        I2S["I2S Audio Output"]
+    end
 
-1. `AppNav` loads `info.json` from SPIFFS into a `std::vector<Song_t>`.
-2. `AppUi::makeAudioUrl()` concatenates `SONG_SERVER_BASE_URL` with the current filename (e.g. `01.mp3`).
-3. `AppAudio` opens an HTTP stream (`audio_http_stream`) and hands its I/O handle to `audio_player_play_io()`.
-4. The audio component decodes MP3 frames and calls back into `AppAudio` (`i2sClk`, `i2sWrite`) to push PCM into the I2S DMA channel.
-5. Player callbacks post `PLAYING` / `PAUSED` / `STOPPED` events to the audio event queue; `AppUi` re-renders the OLED.
+    subgraph HARDWARE["Audio Hardware"]
+        AMP["MAX98357 Amplifier"]
+        SPEAKER["8Ω Speaker"]
+    end
+
+    SERVER <-->|"HTTP MP3 Stream"| HOTSPOT
+    HOTSPOT <-->|"Wi-Fi"| WIFI
+    WIFI -->|"Retrieve selected song"| DECODER
+    PLAYLIST -->|"Song information"| UI
+    CONTROL -->|"User input"| UI
+    CONTROL -->|"Playback commands"| DECODER
+    DECODER --> I2S
+    I2S -->|"BCLK, LRC, DIN"| AMP
+    AMP --> SPEAKER
+    UI -->|"Song title, volume,<br/>playback status"| DISPLAY["User Interface"]
+```
 
 ## FreeRTOS Architecture
 
