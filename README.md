@@ -358,28 +358,9 @@ pio device monitor -p COM13 -b 115200
 > Keep the laptop's Python HTTP server running while testing audio playback. The ESP32-S3 retrieves MP3 files from the laptop over Wi-Fi.
 
 ---
+## 📸 Project Documentation
 
-## Running the Wokwi Simulation
-
-Wokwi is useful for exercising the **UI and navigation logic** (buttons, OLED rendering, mode switching) without hardware. It is **not** a faithful substitute for the full audio path.
-
-What works well in simulation:
-
-- ESP32-S3 boot, SPIFFS playlist load, OLED drawing (SSD1306 over I2C)
-- Button debounce, single/double-click classification, playlist/volume modes
-- Serial log inspection of the state machine
-
-What does **not** simulate faithfully:
-
-- **Wi-Fi streaming from your real laptop.** Wokwi has no access to your LAN HTTP server, so `SONG_SERVER_BASE_URL` requests will fail/time out in simulation. Expect `audio` errors about opening the HTTP stream.
-- **MAX98357 + speaker audio quality.** There is no real amplifier/speaker path; treat any simulated audio as stubbed.
-- **Hotspot/IP addressing.** `WifiSecrets.hpp` values are real-network values; in Wokwi they simply won't resolve.
-
-Recommended simulation workflow: build the firmware (`idf.py build`), load the `.bin` + partition/SPIFFS image into Wokwi's ESP32-S3 with the OLED and three buttons wired per Figure 1, then verify navigation and OLED rendering. Use the real hardware + laptop server (sections above) for any claim about streaming, decoding, or sound quality.
-
-![Circuit wiring](docs/images/fig1_circuit_wiring.png)
-
-**Figure 1 (repeated for clarity) — Wokwi circuit image.** Use this exact wiring in Wokwi: OLED SDA/SCL on GPIO 8/9, buttons on GPIO 1/2/42 to GND. If the simulated OLED stays blank, SDA/SCL are swapped or the address differs — the driver uses `0x3C`, and some modules need `0x3D` (`OLED_ADDR` in `Config.hpp`).
+---
 
 ## Unit Testing
 
