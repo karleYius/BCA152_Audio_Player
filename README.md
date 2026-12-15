@@ -491,17 +491,19 @@ Initial MP3 files encoded at 48 kHz with approximately 260 kbps VBR caused disto
 
 ## Limitations
 
-Be ready to defend these honestly:
+Despite successfully implementing the main features, the project has some limitations:
 
-1. **Streaming dependency.** Playback requires: laptop on, Python server running, laptop IP unchanged (or `WifiSecrets.hpp` updated + reflash), and ESP32 + laptop on the same hotspot. There is no offline playback of the MP3s.
-2. **Hard-coded base URL.** The laptop IP is compiled in. A DHCP change breaks streaming until the header is edited and the firmware reflashed. (Mitigation: hotspot DHCP reservations or mDNS — see Future Improvements.)
-3. **HTTP only, no HTTPS.** Appropriate for a local hotspot demo; not suitable for untrusted networks. Audio is also not encrypted.
-4. **Single-stream playback.** One song at a time; no gapless transition, crossfade, or queue-ahead buffering beyond the component's internal buffering.
-5. **No automated test suite yet.** Verification is manual/hardware-based (see Unit Testing). There is no CI.
-6. **Wokwi fidelity limits.** Simulation validates UI/navigation logic but not real Wi-Fi streaming or amplifier/speaker quality.
-7. **Speaker quality ceiling.** A small 8 Ω speaker is thin/buzzy at high volume; the design mitigates this with the 100 µF supply capacitor and sane volume defaults (50%).
-8. **Legacy assets.** Older animal-sample MP3/PNG files may still exist under `spiffs\` from the original Box-Lite-based design. They are not used by the current streamed playlist (which reads only `info.json`) and can be removed after confirming no demo depends on them — `info.json` itself must be kept.
-9. **Security of the phone hotspot.** Anyone who knows the SSID/password on the same hotspot can reach port 8000 and list/download the songs. Acceptable for a classroom demo; not for production.
+- **Internet/Network Dependency:** The laptop and ESP32-S3 must remain connected to the same Wi-Fi hotspot for audio streaming.
+- **Laptop Dependency:** The Python HTTP server must remain running while the audio player is in use.
+- **Fixed Laptop IP:** The laptop's IP address is configured in `WifiSecrets.hpp`. If it changes, the configuration must be updated.
+- **No Offline Playback:** Songs cannot be played when the laptop server is unavailable.
+- **Unencrypted Streaming:** The project uses HTTP instead of HTTPS, so it is intended for use within a trusted local network.
+- **No Gapless Playback:** Switching between songs may produce a short pause.
+- **Limited Testing Automation:** Unit testing is performed manually, without an automated testing framework or CI pipeline.
+- **Wokwi Not Used:** The project was tested using physical hardware rather than a Wokwi simulation.
+- **Speaker Quality:** The small 8-ohm speaker has limited audio output, especially at higher volume levels. Around 50% volume provided better sound quality during testing.
+
+---
 
 ## Future Improvements
 
