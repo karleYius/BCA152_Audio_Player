@@ -259,65 +259,20 @@ BCA152_Audio_Player/
 > The actual `WifiSecrets.hpp` file contains local Wi-Fi credentials and is excluded from Git using `.gitignore`. Create it using `WifiSecrets.example.hpp` before building the project.
 
 ---
-
 ## Getting Started
 
 ### Prerequisites
 
-- ESP-IDF **v5.4.4** (with the ESP-IDF PowerShell/terminal environment loaded, prompt shows `(venv)`)
-- Python 3 (`py` launcher on Windows) for the laptop song server
-- ESP32-S3 dev board, USB data cable, SSD1306 OLED, MAX98357 + speaker, 3 buttons, breadboard/jumpers
-- A phone with a mobile hotspot, and the ten MP3 files in `audio-library\songs\`
+Before running the project, make sure you have the following:
 
-### One-time setup
+- ESP32-S3 development board
+- PlatformIO IDE or Visual Studio Code with the PlatformIO extension
+- USB cable for programming the ESP32-S3
+- Python 3 installed on the laptop
+- Laptop and ESP32-S3 connected to the same Wi-Fi hotspot
+- Required hardware components connected according to the Pin Configuration section
 
-1. **Create your local secrets file** (never commit it):
 
-   ```powershell
-   Copy-Item main\WifiSecrets.example.hpp main\WifiSecrets.hpp
-   # then edit WifiSecrets.hpp: SSID, PASSWORD, and SONG_SERVER_BASE_URL
-   ```
-
-2. **Check the laptop's hotspot IP.** Connect the laptop to the phone hotspot, then:
-
-   ```cmd
-   ipconfig
-   ```
-
-   Note the active Wi-Fi adapter's **IPv4 Address** (e.g. `192.168.162.23`), and set:
-
-   ```cpp
-   inline constexpr char SONG_SERVER_BASE_URL[] = "http://192.168.162.23:8000/";
-   ```
-
-   `0.0.0.0` must **never** be used here — it means "listen on all interfaces" and is only valid for the server's `--bind` flag.
-
-3. **Start the song server** (keep this window open during playback):
-
-   ```powershell
-   cd C:\audio-library\songs
-   py -m http.server 8000 --bind 0.0.0.0
-   ```
-
-   Or double-click `audio-library\start_song_server.bat`, which does the same thing.
-
-4. **Verify the server** in a browser on the laptop: open `http://127.0.0.1:8000/` — you should see `01.mp3` … `10.mp3`. (On the phone/ESP32 you would use the laptop's real IP instead of `127.0.0.1`.)
-
-## Building the Project
-
-```powershell
-cd C:\audio_player
-idf.py set-target esp32s3   # first time only; creates sdkconfig from sdkconfig.defaults
-idf.py build
-idf.py -p COM13 flash monitor   # replace COM13 with your board's port
-```
-
-Notes:
-
-- The first build downloads the audio component; an internet connection is required once. Afterwards, `managed_components\` caches it locally.
-- `build\` is generated output (~170 MB). Delete it freely to clean the tree; `idf.py build` recreates it. Keep it only if you want to reflash the current `audio_player.bin` / `storage.bin` without rebuilding.
-- `sdkconfig` is generated from `sdkconfig.defaults` — edit the `.defaults` file for changes you want to keep.
-- Press `Ctrl+]` to exit the serial monitor. Common log tags: `wifi`, `nav`, `ui`, `audio`, `button`.
 
 ## Running the Wokwi Simulation
 
