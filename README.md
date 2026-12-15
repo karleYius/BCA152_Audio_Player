@@ -90,22 +90,21 @@ The project uses FreeRTOS to organize the audio player's operations into separat
 ### Task Interaction Diagram
 
 ```mermaid
-flowchart TD
-    A["Physical Buttons"] --> B["btn_poll<br/>Priority 3"]
-    B -->|"Button Events"| Q1[("Button Queue")]
-    Q1 --> C["btn_evt<br/>Priority 3"]
-    C -->|"Playback Commands"| Q2[("Audio Queue")]
-    Q2 --> D["audio_evt<br/>Priority 3"]
-    D --> E["Audio Component"]
-    E --> F["MP3 Decoder"]
-    F --> G["I2S Output"]
-    G --> H["MAX98357 Amplifier"]
-    H --> I["Speaker"]
+flowchart LR
+    A["Physical Buttons"] --> B["btn_poll"]
+    B --> C[("Button Queue")]
+    C --> D["btn_evt"]
+    D --> E[("Audio Queue")]
+    E --> F["audio_evt"]
+    F --> G["Audio Component"]
+    G --> H["MP3 Decoder"]
+    H --> I["I2S Output"]
+    I --> J["MAX98357"]
+    J --> K["Speaker"]
 
-    D --> J["Playback State"]
-    C --> K["OLED Interface"]
-    J --> K
-    L["Wi-Fi System Tasks"] <-->|"Network Communication"| E
+    D --> L["OLED UI"]
+    F --> M["Playback State"]
+    M --> L
 ```
 
 ## Hardware / Simulated Components
