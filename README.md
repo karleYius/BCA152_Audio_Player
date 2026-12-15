@@ -453,7 +453,16 @@ I audio_http_stream: Creating HTTP client for URL: http://192.168.162.23:8000/01
 I audio_http_stream: HTTP connection opened successfully
 I audio_http_stream: Content-type: audio/mpeg
 ```
+### Audio Quality Verification
 
+During initial testing, some MP3 files had distorted audio or failed to play. The files were converted from 48 kHz VBR to 44.1 kHz, 128 kbps CBR stereo.
+
+After conversion, all 10 songs played successfully through the physical speaker.
+
+<badge color="success">All functional tests passed</badge>
+
+> [!NOTE]
+> The results were verified using the actual hardware, laptop HTTP server, OLED display, push buttons, and speaker.
 ---
 
 ## Engineering Decisions
