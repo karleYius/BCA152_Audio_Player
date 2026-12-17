@@ -1,28 +1,29 @@
 # 🎵 ESP32-S3 Laptop-Streamed Audio Player
 
-**A Wi-Fi-enabled audio player built with ESP-IDF and FreeRTOS**
+**A Wi-Fi-enabled MP3 audio player developed using ESP-IDF, FreeRTOS, and PlatformIO.**
 
-Stream and play MP3 songs directly from your laptop over Wi-Fi. Control playback and volume using physical buttons, while an SSD1306 OLED displays the current song and player status.
-
-![ESP32-S3](https://img.shields.io/badge/Board-ESP32--S3-E7352C?logo=espressif&logoColor=white)
+![ESP32-S3](https://img.shields.io/badge/Board-ESP32--S3-E7352C)
 ![ESP-IDF](https://img.shields.io/badge/Framework-ESP--IDF-blue)
-![FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS-6DB33F)
+![FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS-green)
 ![Audio](https://img.shields.io/badge/Audio-MP3_Streaming-orange)
 ![Display](https://img.shields.io/badge/Display-SSD1306-blue)
-![Output](https://img.shields.io/badge/Audio_Output-MAX98357A-purple)
+![Testing](https://img.shields.io/badge/Unit_Tests-26_Passed-brightgreen)
 
-</div>
-
----
 ## Project Overview
 
-The **ESP32-S3 Laptop-Streamed Audio Player** is an embedded audio player that streams MP3 songs from a laptop to an ESP32-S3 over Wi-Fi.
+The **ESP32-S3 Laptop-Streamed Audio Player** is an embedded audio system that streams MP3 music from a laptop to an ESP32-S3 microcontroller over a local Wi-Fi network.
 
-The laptop acts as the audio server, hosting the MP3 files through a local Python HTTP server. The ESP32-S3 connects to the same phone hotspot, retrieves the selected song, decodes the MP3 audio, and plays it through a MAX98357 amplifier connected to a speaker.
+The laptop acts as the music server, hosting MP3 files through a Python HTTP server. The ESP32-S3 connects to the same phone hotspot, retrieves the selected MP3 file, decodes the audio, and sends it through an I2S interface to a MAX98357 amplifier and speaker.
 
-An SSD1306 OLED display provides a simple interface for viewing the current song, volume level, and playback status. Physical buttons allow users to navigate the playlist, play or pause songs, and adjust the volume.
+An SSD1306 OLED display shows the current song, volume level, and playback status. Three physical push buttons allow users to navigate songs, control playback, and adjust volume.
 
-Only the playlist information is stored on the ESP32 using SPIFFS. The actual MP3 files remain on the laptop and are streamed when selected.
+The project uses SPIFFS to store playlist information, while the actual MP3 files remain on the laptop.
+
+FreeRTOS manages concurrent operations through tasks, queues, and mutexes.
+
+The system has been tested using physical ESP32-S3 hardware. Audio playback, button controls, and OLED functionality work successfully.
+
+Additional verification includes 26 passing native unit tests and Cppcheck static analysis with zero reported defects in the configured analysis scope.
 
 ---
 
