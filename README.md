@@ -23,8 +23,6 @@ FreeRTOS manages concurrent operations through tasks, queues, and mutexes.
 
 The system has been tested using physical ESP32-S3 hardware. Audio playback, button controls, and OLED functionality work successfully.
 
-Only the playlist information is stored on the ESP32 using SPIFFS. The actual MP3 files remain on the laptop and are streamed when selected.
-
 The project was also verified through 26 automated native unit tests using Unity, with all tests passing, and Cppcheck static analysis reporting zero defects across six configured files.
 
 ---
@@ -135,7 +133,7 @@ The project uses an ESP32-S3 as the main controller, along with audio, display, 
 
 | Component | Purpose |
 |---|---|
-| ESP32-S3 (ESP-WROOM-32) | Main microcontroller for audio streaming and playback control. |
+| ESP32-S3 Development Board | Main microcontroller for audio streaming and playback control. |
 | MAX98357 I2S Amplifier | Converts digital I2S audio into speaker output. |
 | 8Ω Speaker | Produces the decoded audio. |
 | SSD1306 OLED (128×64) | Displays song title, volume, and playback status. |
@@ -304,7 +302,7 @@ Before running the project, make sure you have the following:
 
 1. Clone the repository:
 
-   ```bash
+   ```
       git clone https://github.com/karleYius/BCA152_Audio_Player.git
    ```
 
@@ -384,10 +382,6 @@ pio device monitor -p COM13 -b 115200
 
 > [!NOTE]
 > Keep the laptop's Python HTTP server running while testing audio playback. The ESP32-S3 retrieves MP3 files from the laptop over Wi-Fi.
-
----
-
-## Project Documentation
 
 ---
 
@@ -548,7 +542,7 @@ Initial MP3 files encoded at 48 kHz with approximately 260 kbps VBR caused disto
 
 Despite successfully implementing the main features, the project has some limitations:
 
-- **Internet/Network Dependency:** The laptop and ESP32-S3 must remain connected to the same Wi-Fi hotspot for audio streaming.
+- **Local Network Dependency:** The laptop and ESP32-S3 must remain connected to the same reachable local Wi-Fi network for audio streaming. An internet connection is not required.
 - **Laptop Dependency:** The Python HTTP server must remain running while the audio player is in use.
 - **Fixed Laptop IP:** The laptop's IP address is configured in `WifiSecrets.hpp`. If it changes, the configuration must be updated.
 - **No Offline Playback:** Songs cannot be played when the laptop server is unavailable.
@@ -599,4 +593,4 @@ The following documentation, libraries, and resources were used during the devel
 For his guidance and support throughout the development of this project.
 
 **AI Assistance**  
-Claude, by Anthropic, and ChatGPT, by OpenAI, were used for setup guidance, code review, troubleshooting, and documentation drafting. The hardware implementation, testing, and results are my own.
+Claude, by Anthropic, and ChatGPT, by OpenAI, were used for setup guidance, code review, troubleshooting, and documentation drafting. The hardware implementation, testing, and verification were performed by the project contributors.
