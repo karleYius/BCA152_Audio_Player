@@ -262,11 +262,21 @@ BCA152_Audio_Player/
 │   └── images/
 ├── spiffs/
 │   └── info.json
+├── test/
+│   ├── test_audio_logic/
+│   │   └── test_main.cpp
+│   ├── test_buttons/
+│   │   └── test_main.cpp
+│   └── test_playlist/
+│       └── test_main.cpp
 └── main/
     ├── audio_player.cpp
     ├── Config.hpp
     ├── AppButton.hpp
     ├── AppNav.hpp
+    ├── AppAudioLogic.hpp
+    ├── AppButtonLogic.hpp
+    ├── AppNavLogic.hpp
     ├── AppUi.hpp
     ├── AppAudio.hpp
     ├── AppWifi.hpp
@@ -378,66 +388,99 @@ pio device monitor -p COM13 -b 115200
 > Keep the laptop's Python HTTP server running while testing audio playback. The ESP32-S3 retrieves MP3 files from the laptop over Wi-Fi.
 
 ---
+
 ## Project Documentation
 
 ---
+
 ## Unit Testing
 
-Unit testing was performed through manual testing of the audio player's core functions and behavior.
+The project uses the Unity testing framework through PlatformIO to test the audio player's application logic. Automated native tests run on the development computer without requiring the ESP32-S3 board.
 
-### Test Cases
+### Automated Unit Testing
 
-| Test Case | Expected Result | Status |
-|---|---|---|
-| Load valid `info.json` | Playlist information loads correctly. | Passed |
-| Load empty `info.json` | Player handles the empty playlist without crashing. | Passed |
-| Load corrupted `info.json` | Invalid playlist data is handled safely. | Passed |
-| Button debouncing | One press produces only one button event. | Passed |
-| Single-click detection | Button click triggers the assigned action. | Passed |
-| Double-click detection | Middle button switches between playlist and volume modes. | Passed |
-| Play/Pause | Playback starts, pauses, and resumes correctly. | Passed |
-| Next/Previous | Player switches to the selected song. | Passed |
-| Change song while paused | Current track stops before the next song starts. | Passed |
-| Volume and mute | Volume changes in steps of 10, and mute/unmute works. | Passed |
+Run the tests using:
 
-### Testing Approach
+```powershell
+pio test -e native
+```
 
-- Tested button inputs and click detection.
-- Checked playlist loading and invalid JSON handling.
-- Verified playback state transitions.
-- Tested song navigation while playing and paused.
-- Verified volume adjustment and mute behavior.
+### Test Results
+
+| Metric | Result |
+|---|---|
+| Testing Framework | Unity |
+| Test Environment | Native |
+| Total Tests | 26 |
+| Passed | 26 |
+| Failed | 0 |
+| Overall Result | PASSED |
+
+### Test Coverage
+
+The automated tests cover three main areas:
+
+- **Audio Logic:** Tests the audio player's portable application logic.
+- **Button Handling:** Tests button debouncing and click detection.
+- **Playlist Navigation:** Tests playlist handling and navigation logic.
+
+### Hardware Testing
+
+Aside from automated unit testing, the audio player was also tested using physical ESP32-S3 hardware.
+
+The hardware tests verified playback, song navigation, volume control, button responses, and OLED updates.
 
 > [!NOTE]
-> These tests were performed manually on the actual hardware. The project does not currently include an automated unit testing framework.
+> Native tests verify selected application logic. Hardware-dependent functions, such as actual I2S audio output and OLED operation, are verified separately using physical hardware.
 
 ---
+
 ## Static Code Analysis
 
 Static code analysis and code reviews were performed to check the reliability and maintainability of the project.
 
 ### Analysis Performed
 
-| Area | Verification |
-|---|---|
-| Build validation | Checked for compilation errors using PlatformIO. |
-| Error handling | Reviewed `esp_err_t` return values and error-handling paths. |
-| Task management | Reviewed FreeRTOS task creation and task execution. |
-| Queue handling | Checked queue operations and failure handling. |
-| Mutex usage | Reviewed shared resource access and synchronization. |
-| Blocking operations | Checked for blocking calls that could affect task execution. |
-| Credential security | Verified that local Wi-Fi credentials are excluded from Git. |
+## Static Code Analysis
+
+Static code analysis was performed using Cppcheck through PlatformIO to identify possible code defects in selected application logic and native test files.
+
+### Running Static Analysis
+
+Run Cppcheck using:
+
+```powershell
+pio check -e native
+```
+
+### Analysis Scope
+
+The configured analysis includes six files:
+
+1. `main/AppAudioLogic.hpp`
+2. `main/AppButtonLogic.hpp`
+3. `main/AppNavLogic.hpp`
+4. `test/test_audio_logic/test_main.cpp`
+5. `test/test_buttons/test_main.cpp`
+6. `test/test_playlist/test_main.cpp`
 
 ### Results
 
-- Project builds successfully using PlatformIO.
-- Reviewed error-handling paths for ESP-IDF functions.
-- Checked FreeRTOS task and queue operations.
-- Verified mutex usage when accessing shared resources.
-- Confirmed that `WifiSecrets.hpp` is excluded through `.gitignore`.
+| Metric | Result |
+|---|---|
+| Static Analyzer | Cppcheck |
+| Environment | Native |
+| Files Analyzed | 6 |
+| Reported Defects | 0 |
+| Overall Result | PASSED |
+
+Cppcheck reported zero defects in the six configured files.
+
+Additional manual code review and PlatformIO build verification were performed to check task management, queue operations, mutex synchronization, error handling, and Wi-Fi credential handling.
 
 > [!NOTE]
-> Static analysis was performed through build validation and manual code review. No dedicated static analysis report or automated CI pipeline was used.
+> The Cppcheck result applies only to the configured native analysis scope. It does not mean that every ESP-IDF or hardware-dependent source file was analyzed.
+
 
 ---
 ## Functional Verification
