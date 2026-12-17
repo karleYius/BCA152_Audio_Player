@@ -90,7 +90,7 @@ namespace app
                 return false;
             }
 
-            wifi_config_t wifi_cfg = {};
+            wifi_config_t wifi_cfg = {.sta = {}};
             std::strncpy(reinterpret_cast<char *>(wifi_cfg.sta.ssid), wifi_secrets::SSID,
                          sizeof(wifi_cfg.sta.ssid) - 1);
             std::strncpy(reinterpret_cast<char *>(wifi_cfg.sta.password), wifi_secrets::PASSWORD,

@@ -58,7 +58,7 @@ namespace app
                 second = title.substr(rest);
                 if (second.size() > max_chars)
                 {
-                    second = second.substr(0, max_chars - 3) + "...";
+                    second.replace(max_chars - 3, std::string::npos, "...");
                 }
             }
 

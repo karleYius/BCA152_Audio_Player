@@ -16,11 +16,11 @@ namespace app
     private:
         i2c_master_bus_handle_t m_bus = nullptr;
         i2c_master_dev_handle_t m_dev = nullptr;
-        uint8_t m_buf[WIDTH * HEIGHT / 8];
+        uint8_t m_buf[WIDTH * HEIGHT / 8]{};
 
         void cmd(uint8_t c)
         {
-            uint8_t d[2] = {0x00, c};
+            const uint8_t d[2] = {0x00, c};
             esp_err_t err = i2c_master_transmit(m_dev, d, 2, 100);
             if (err != ESP_OK)
             {
