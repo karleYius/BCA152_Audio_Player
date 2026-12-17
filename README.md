@@ -118,16 +118,16 @@ flowchart LR
 <p align="center">
   <img
     src="https://github.com/user-attachments/assets/1df5bac8-2b79-497b-b1bd-35197bf32575"
-    alt="Actual hardware setup of the Smart Plant Monitoring System using an ESP32, DHT11, and potentiometer"
+    alt="Actual hardware setup of the ESP32-S3 Audio Player with OLED display, push buttons, MAX98357 amplifier, and speaker"
     width="750"
   />
 </p>
 
 <p align="center">
-  <em>Physical hardware setup used for testing the Smart Plant Monitoring System.</em>
+  <em>Physical hardware setup of the ESP32-S3 Laptop-Streamed Audio Player used for testing audio playback, button controls, and OLED functionality.</em>
 </p>
 
-## Hardware / Simulated Components
+## Hardware Components
 
 The project uses an ESP32-S3 as the main controller, along with audio, display, and input components.
 
@@ -437,12 +437,6 @@ The hardware tests verified playback, song navigation, volume control, button re
 
 ## Static Code Analysis
 
-Static code analysis and code reviews were performed to check the reliability and maintainability of the project.
-
-### Analysis Performed
-
-## Static Code Analysis
-
 Static code analysis was performed using Cppcheck through PlatformIO to identify possible code defects in selected application logic and native test files.
 
 ### Running Static Analysis
@@ -563,7 +557,6 @@ Despite successfully implementing the main features, the project has some limita
 - **Unencrypted Streaming:** The project uses HTTP instead of HTTPS, so it is intended for use within a trusted local network.
 - **No Gapless Playback:** Switching between songs may produce a short pause.
 - **Limited Testing Automation:** Unit testing is performed manually, without an automated testing framework or CI pipeline.
-- **Wokwi Not Used:** The project was tested using physical hardware rather than a Wokwi simulation.
 - **Speaker Quality:** The small 8-ohm speaker has limited audio output, especially at higher volume levels. Around 50% volume provided better sound quality during testing.
 
 ---
