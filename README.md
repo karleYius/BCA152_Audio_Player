@@ -23,7 +23,9 @@ FreeRTOS manages concurrent operations through tasks, queues, and mutexes.
 
 The system has been tested using physical ESP32-S3 hardware. Audio playback, button controls, and OLED functionality work successfully.
 
-Additional verification includes 26 passing native unit tests and Cppcheck static analysis with zero reported defects in the configured analysis scope.
+Only the playlist information is stored on the ESP32 using SPIFFS. The actual MP3 files remain on the laptop and are streamed when selected.
+
+The project was also verified through 26 automated native unit tests using Unity, with all tests passing, and Cppcheck static analysis reporting zero defects across six configured files.
 
 ---
 
@@ -141,12 +143,8 @@ The project uses an ESP32-S3 as the main controller, along with audio, display, 
 | Phone Hotspot | Provides the Wi-Fi network between the laptop and ESP32-S3. |
 | Laptop | Hosts the MP3 files through a Python HTTP server. |
 
-> [!NOTE]
-> **Hardware Simulation**
->
-> This project was tested using actual hardware. Wokwi can only simulate the button controls and OLED interface; laptop-based HTTP streaming and actual speaker output require physical hardware.
-
 ---
+
 ## Pin Configuration
 
 The following table shows the GPIO assignments used for the ESP32-S3 audio player.
@@ -307,7 +305,7 @@ Before running the project, make sure you have the following:
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/candiceguinoo/BCA152_Audio_Player.git
+      git clone https://github.com/karleYius/BCA152_Audio_Player.git
    ```
 
 2. Open the project folder in Visual Studio Code.
@@ -556,7 +554,7 @@ Despite successfully implementing the main features, the project has some limita
 - **No Offline Playback:** Songs cannot be played when the laptop server is unavailable.
 - **Unencrypted Streaming:** The project uses HTTP instead of HTTPS, so it is intended for use within a trusted local network.
 - **No Gapless Playback:** Switching between songs may produce a short pause.
-- **Limited Testing Automation:** Unit testing is performed manually, without an automated testing framework or CI pipeline.
+- **Testing Scope:** The project includes 26 passing automated native unit tests and Cppcheck analysis with zero reported defects across six configured files. Hardware-dependent functions are verified separately through physical testing. An automated CI pipeline has not yet been implemented.
 - **Speaker Quality:** The small 8-ohm speaker has limited audio output, especially at higher volume levels. Around 50% volume provided better sound quality during testing.
 
 ---
@@ -566,7 +564,7 @@ Despite successfully implementing the main features, the project has some limita
 The following improvements can be considered for future versions of the project:
 
 - **mDNS Support:** Use a hostname instead of a fixed laptop IP address to make server access easier.
-- **Automated Testing:** Add automated tests for button handling, playlist loading, and playback state transitions.
+- **Expanded Automated Testing:** Add more unit and integration tests for audio streaming, hardware-dependent functions, and playback behavior.
 - **Continuous Integration:** Set up a CI pipeline to automatically build and check the project whenever changes are pushed.
 - **Song Caching:** Cache the currently selected song on the ESP32-S3 to allow limited playback when the laptop server is unavailable.
 - **Volume Persistence:** Store the last selected volume level using Non-Volatile Storage (NVS).
