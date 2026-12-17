@@ -29,30 +29,37 @@ Additional verification includes 26 passing native unit tests and Cppcheck stati
 
 ## Key Features
 
-- **Wi-Fi Audio Streaming** – Streams MP3 files directly from a laptop through a local HTTP server.
-- **MP3 Playback** – Decodes streamed MP3 audio and plays it through a MAX98357 amplifier and speaker.
-- **Playlist Navigation** – Browse and switch between 10 available songs using physical buttons.
-- **Playback Control** – Play, pause, and resume the currently selected song.
-- **Volume Control** – Increase, decrease, and mute the audio volume.
-- **OLED Interface** – Displays the song title, playback status, and volume level using an SSD1306 display.
-- **Dual Operating Modes** – Switch between playlist navigation and volume control modes.
-- **FreeRTOS Task Management** – Uses separate tasks and queues to handle button inputs and audio events.
-- **SPIFFS Playlist Storage** – Stores playlist information on the ESP32 while keeping the actual MP3 files on the laptop.
-
----
+- **Wi-Fi MP3 Streaming:** Streams MP3 files from a laptop using a local HTTP server.
+- **MP3 Playback:** Decodes streamed audio and plays it through a MAX98357 I2S amplifier.
+- **Playlist Navigation:** Supports navigation between 10 songs.
+- **Playback Control:** Play, pause, and resume the selected song.
+- **Volume Control:** Increase, decrease, mute, and unmute audio.
+- **Dual Operating Modes:** Switch between playlist navigation and volume control.
+- **Physical Button Input:** Uses three push buttons with debouncing and click detection.
+- **OLED Interface:** Displays song titles, playback status, and volume.
+- **SPIFFS Storage:** Stores playlist information in JSON format.
+- **FreeRTOS Tasks:** Separates button polling, UI event handling, and audio event processing.
+- **Inter-Task Communication:** Uses queues and mutexes for event handling and synchronization.
+- **Native Unit Testing:** Includes 26 passing tests using Unity.
+- **Static Code Analysis:** Uses Cppcheck to inspect selected application logic and test files.
 
 ## Learning Objectives
 
-- Understand how to develop an ESP32-S3 application using ESP-IDF and FreeRTOS.
-- Learn how to stream MP3 audio over Wi-Fi using HTTP.
-- Understand how to decode MP3 audio and output sound through an I2S amplifier.
-- Apply FreeRTOS tasks, queues, and mutexes for managing concurrent operations.
-- Implement physical button controls with debouncing and click detection.
-- Develop an OLED-based user interface using the SSD1306 display.
-- Understand how to organize playlist information using SPIFFS.
-- Practice debugging, hardware testing, and validating an embedded audio system.
+This project aims to:
 
+1. Develop an embedded audio player using ESP32-S3 and ESP-IDF.
+2. Implement HTTP-based MP3 streaming over Wi-Fi.
+3. Understand MP3 decoding and I2S audio output.
+4. Apply FreeRTOS tasks, queues, and mutexes.
+5. Implement button debouncing and click detection.
+6. Integrate an SSD1306 OLED display.
+7. Manage playlist information using SPIFFS and JSON.
+8. Separate portable application logic from hardware-dependent code.
+9. Perform native unit testing and static code analysis.
+10. Verify the completed application using physical hardware.
+    
 ---
+
 ## System Architecture
 
 The system uses a laptop as the MP3 file server and an ESP32-S3 as the audio playback controller. Both devices connect to the same phone hotspot to communicate over Wi-Fi.
