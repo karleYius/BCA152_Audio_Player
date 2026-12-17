@@ -5,6 +5,7 @@
 #include "driver/gpio.h"
 #include "esp_log.h"
 #include "Config.hpp"
+#include "AppButtonLogic.hpp"
 
 namespace app
 {
@@ -31,74 +32,42 @@ namespace app
         static void pollTask(void *param)
         {
             AppButton &self = *(reinterpret_cast<AppButton *>(param));
-            const int DEBOUNCE_TICKS = 3;   // 3 x 10 ms
-            const int DCLICK_TICKS = 35;    // 350 ms
-
-            bool left = false, mid = false, right = false;
-            int left_cnt = 0, mid_cnt = 0, right_cnt = 0;
-            int mid_clicks = 0;
-            int mid_wait = 0;
-
-            // returns 1 on a new press, -1 on a release, 0 when nothing changed
-            auto check = [&](gpio_num_t pin, bool &state, int &cnt) -> int
-            {
-                bool raw = (gpio_get_level(pin) == 0);
-                if (raw != state)
-                {
-                    if (++cnt >= DEBOUNCE_TICKS)
-                    {
-                        state = raw;
-                        cnt = 0;
-                        return raw ? 1 : -1;
-                    }
-                }
-                else
-                {
-                    cnt = 0;
-                }
-                return 0;
-            };
+            ButtonDebouncer left;
+            ButtonDebouncer mid;
+            ButtonDebouncer right;
+            MiddleClickClassifier mid_clicks;
 
             while (true)
             {
-                int l = check(cfg::BTN_LEFT, left, left_cnt);
-                if (l == 1)
+                ButtonEdge l = left.update(gpio_get_level(cfg::BTN_LEFT) == 0);
+                if (l == ButtonEdge::PRESSED)
                 {
                     self.send(eBtnEvent::L_PRESSED);
                 }
-                else if (l == -1)
+                else if (l == ButtonEdge::RELEASED)
                 {
                     self.send(eBtnEvent::L_RELEASED);
                 }
 
-                int r = check(cfg::BTN_RIGHT, right, right_cnt);
-                if (r == 1)
+                ButtonEdge r = right.update(gpio_get_level(cfg::BTN_RIGHT) == 0);
+                if (r == ButtonEdge::PRESSED)
                 {
                     self.send(eBtnEvent::R_PRESSED);
                 }
-                else if (r == -1)
+                else if (r == ButtonEdge::RELEASED)
                 {
                     self.send(eBtnEvent::R_RELEASED);
                 }
 
-                int m = check(cfg::BTN_MID, mid, mid_cnt);
-                if (m == -1)
+                ButtonEdge m = mid.update(gpio_get_level(cfg::BTN_MID) == 0);
+                MiddleClickEvent click = mid_clicks.update(m, mid.isPressed());
+                if (click == MiddleClickEvent::CLICK)
                 {
-                    mid_clicks++;
-                    mid_wait = 0;
-                    if (mid_clicks == 2)
-                    {
-                        self.send(eBtnEvent::M_DCLICK);
-                        mid_clicks = 0;
-                    }
+                    self.send(eBtnEvent::M_CLICK);
                 }
-                if (mid_clicks == 1 && !mid)
+                else if (click == MiddleClickEvent::DOUBLE_CLICK)
                 {
-                    if (++mid_wait >= DCLICK_TICKS)
-                    {
-                        self.send(eBtnEvent::M_CLICK);
-                        mid_clicks = 0;
-                    }
+                    self.send(eBtnEvent::M_DCLICK);
                 }
 
                 vTaskDelay(pdMS_TO_TICKS(10));

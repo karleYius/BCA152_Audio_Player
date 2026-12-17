@@ -11,6 +11,7 @@
 #include "audio_http_stream.h"
 #include "audio_stream_io.h"
 #include "Config.hpp"
+#include "AppAudioLogic.hpp"
 
 namespace
 {
@@ -29,10 +30,9 @@ namespace app
     class AppAudio
     {
     private:
-        uint8_t m_vol = 50;
+        VolumeControl m_volume;
         audio_player_state_t m_player_state = AUDIO_PLAYER_STATE_IDLE;
         QueueHandle_t m_event_queue = nullptr;
-        bool m_muted = false;
         mutable std::mutex m_state_mutex;
         audio_http_stream_handle_t m_http_stream = nullptr;
         std::string m_current_url;
@@ -95,16 +95,7 @@ namespace app
                 {
                     n = chunk;
                 }
-                size_t out = 0;
-                for (size_t i = 0; i < n; i++)
-                {
-                    int16_t s = (int16_t)(((int32_t)in[idx + i] * gain) / 10000);
-                    tmp[out++] = s;
-                    if (mono)
-                    {
-                        tmp[out++] = s;
-                    }
-                }
+                const size_t out = audio_logic::transformPcm(in + idx, n, tmp, gain, mono);
                 // I2S can accept only part of a buffer when its DMA queue is
                 // temporarily full. Keep writing the remainder instead of
                 // dropping it; dropped PCM frames sound accelerated/distorted.
@@ -150,7 +141,7 @@ namespace app
             return err;
         }
 
-        void applyVolume() { s_gain = (uint32_t)m_vol * 100; }
+        void applyVolume() { s_gain = static_cast<uint32_t>(m_volume.gain()); }
 
         bool startUrlLocked(const std::string &url)
         {
@@ -212,10 +203,7 @@ namespace app
                         m_pending_url.clear();
                         return;
                     }
-                    if (m_http_stream != nullptr)
-                    {
-                        audio_http_stream_resume(m_http_stream);
-                    }
+                    audio_http_stream_resume(m_http_stream);
                     return;
                 }
 
@@ -296,13 +284,13 @@ namespace app
 
         uint8_t mute(bool m, bool toggle = false)
         {
-            m_muted = toggle ? !m_muted : m;
-            s_muted = m_muted;
-            return m_muted ? 0 : m_vol;
+            const uint8_t volume = m_volume.mute(m, toggle);
+            s_muted = m_volume.isMuted();
+            return volume;
         }
 
-        bool isMuted(void) const { return m_muted; }
-        uint8_t getVolume(void) const { return m_vol; }
+        bool isMuted(void) const { return m_volume.isMuted(); }
+        uint8_t getVolume(void) const { return m_volume.volume(); }
 
         void togglePlay(const std::string &url)
         {
@@ -376,22 +364,18 @@ namespace app
 
         uint8_t volumeUp(void)
         {
-            if (m_vol < 100)
-            {
-                m_vol += 10;
-                applyVolume();
-            }
-            return m_vol;
+            const uint8_t previous = m_volume.volume();
+            const uint8_t volume = m_volume.volumeUp();
+            if (volume != previous) applyVolume();
+            return volume;
         }
 
         uint8_t volumeDown(void)
         {
-            if (m_vol > 0)
-            {
-                m_vol -= 10;
-                applyVolume();
-            }
-            return m_vol;
+            const uint8_t previous = m_volume.volume();
+            const uint8_t volume = m_volume.volumeDown();
+            if (volume != previous) applyVolume();
+            return volume;
         }
 
         void setState(audio_player_state_t state)
@@ -419,6 +403,6 @@ namespace
             evt = app::eAudioEvent::PAUSED;
         }
         QueueHandle_t queue = app_audio.getEventQueue();
-        if (queue != nullptr) xQueueSend(queue, (void *)(&evt), 0);
+        if (queue != nullptr) xQueueSend(queue, &evt, 0);
     }
 }
