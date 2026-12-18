@@ -389,8 +389,6 @@ pio device monitor -p COM13 -b 115200
 
 The project uses the Unity testing framework through PlatformIO to test the audio player's application logic. Automated native tests run on the development computer without requiring the ESP32-S3 board.
 
-### Automated Unit Testing
-
 Run the tests using:
 
 ```powershell
@@ -416,14 +414,17 @@ The automated tests cover three main areas:
 - **Button Handling:** Tests button debouncing and click detection.
 - **Playlist Navigation:** Tests playlist handling and navigation logic.
 
-### Hardware Testing
+### Test Results Screenshots
 
-Aside from automated unit testing, the audio player was also tested using physical ESP32-S3 hardware.
+The following screenshot shows the successful execution of the unit tests using the PlatformIO Native test environment.
 
-The hardware tests verified playback, song navigation, volume control, button responses, and OLED updates.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/eaf3275c-ea16-4377-bc41-1936c3188eb3" width="650" alt="Unit Testing Results">
+</p>
 
-> [!NOTE]
-> Native tests verify selected application logic. Hardware-dependent functions, such as actual I2S audio output and OLED operation, are verified separately using physical hardware.
+<p align="center">
+  <em>PlatformIO unit testing results showing successful test execution.</em>
+</p>
 
 ---
 
@@ -439,17 +440,6 @@ Run Cppcheck using:
 pio check -e native
 ```
 
-### Analysis Scope
-
-The configured analysis includes six files:
-
-1. `main/AppAudioLogic.hpp`
-2. `main/AppButtonLogic.hpp`
-3. `main/AppNavLogic.hpp`
-4. `test/test_audio_logic/test_main.cpp`
-5. `test/test_buttons/test_main.cpp`
-6. `test/test_playlist/test_main.cpp`
-
 ### Results
 
 | Metric | Result |
@@ -460,13 +450,13 @@ The configured analysis includes six files:
 | Reported Defects | 0 |
 | Overall Result | PASSED |
 
-Cppcheck reported zero defects in the six configured files.
+### Static Analysis Screenshot
 
-Additional manual code review and PlatformIO build verification were performed to check task management, queue operations, mutex synchronization, error handling, and Wi-Fi credential handling.
+The following screenshot shows the Cppcheck analysis results.
 
-> [!NOTE]
-> The Cppcheck result applies only to the configured native analysis scope. It does not mean that every ESP-IDF or hardware-dependent source file was analyzed.
-
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/7d873bf5-ceb2-41f9-b3da-b33e064e7056" width="600" alt="Cppcheck Static Code Analysis Results">
+</p>
 
 ---
 ## Functional Verification
